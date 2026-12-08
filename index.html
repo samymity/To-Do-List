@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f6d64a">
+<title>My To-Do List</title>
+<meta name="claude:search" content="A personal to-do list app that looks like a yellow ruled legal pad. You add tasks, tick them off, edit or delete them, and filter by all, active or done. Tasks are saved in this browser. Also known as a task list, checklist or todo app.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shantell+Sans:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, quick, personal; a tool used one-handed on a phone.
+   IDEA: a yellow legal pad: ruled blue lines, a red margin, tasks written on the lines.
+   PICTURE: the pad itself is the page; the list fills the first screen.
+   COLOUR and TYPE: pad yellow, rule blue, margin red as the one accent; Shantell Sans title, Atkinson Hyperlegible body.
+   LAYOUT: one column up to 640px: title and count, add bar, filters, the list, footer actions. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f6d64a,#17191f);--pad:light-dark(#fdf3b8,#22252d);--ink:light-dark(#1d2233,#eef0f5);
+  --soft:light-dark(#5b6075,#9aa1b5);--rule:light-dark(#9cc0e6,#343a49);--red:light-dark(#d8433a,#ff6b5e);
+  --done:light-dark(#8a8d99,#6c7285);--card:light-dark(#fffbe0,#2b2f39);--edge:light-dark(#e3cf68,#3b4150)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;
+  min-height:100dvh;padding:max(env(safe-area-inset-top),12px) max(env(safe-area-inset-right),12px) max(env(safe-area-inset-bottom),12px) max(env(safe-area-inset-left),12px)}
+.pad{max-width:640px;margin:clamp(8px,4vw,40px) auto;background:var(--pad);border-radius:6px 6px 14px 14px;
+  box-shadow:0 1px 0 var(--edge),0 18px 40px -18px rgba(0,0,0,.45);position:relative;overflow:hidden}
+.pad::before{content:"";position:absolute;inset:0 auto 0 52px;width:2px;background:var(--red);opacity:.55;pointer-events:none}
+.top{padding:22px 18px 14px 68px;background:var(--card);border-bottom:2px solid var(--edge)}
+h1{font:800 clamp(30px,8vw,44px)/1.05 "Shantell Sans",system-ui,sans-serif;margin:0;text-wrap:balance}
+.sub{margin:6px 0 0;color:var(--soft);font-size:15px}
+form.add{display:flex;gap:8px;padding:14px 14px 10px 68px}
+input[type=text]{font:inherit;font-size:17px;color:var(--ink);background:var(--card);border:2px solid var(--edge);border-radius:10px;
+  padding:10px 12px;min-height:48px;width:100%}
+input[type=text]:focus{outline:none;border-color:var(--red)}
+button{font:inherit;cursor:pointer;color:inherit;background:none;border:0;border-radius:10px;min-height:44px;min-width:44px}
+button:focus-visible,.chk:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.go{background:var(--red);color:#fff;font-weight:700;padding:0 18px;flex:none}
+.filters{display:flex;gap:6px;padding:0 14px 10px 68px;flex-wrap:wrap}
+.filters button{padding:0 14px;font-size:15px;color:var(--soft);border:2px solid transparent}
+.filters button[aria-pressed=true]{color:var(--ink);border-color:var(--edge);background:var(--card);font-weight:700}
+ul{list-style:none;margin:0;padding:0;
+  background:repeating-linear-gradient(to bottom,transparent 0 55px,var(--rule) 55px 56px)}
+li{display:flex;align-items:center;gap:6px;min-height:56px;padding:0 6px 0 8px;animation:in .22s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){li{animation:none}}
+.chk{appearance:none;flex:none;width:28px;height:28px;margin:8px 16px 8px 8px;border:2.5px solid var(--soft);border-radius:8px;cursor:pointer;display:grid;place-items:center;background:var(--card)}
+.chk:checked{background:var(--red);border-color:var(--red)}
+.chk:checked::after{content:"";width:8px;height:14px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
+.txt{flex:1;padding:12px 4px;overflow-wrap:anywhere;cursor:text}
+li.done .txt{color:var(--done);text-decoration:line-through;text-decoration-thickness:2px}
+li input[type=text]{flex:1;min-height:44px;padding:6px 10px}
+.ic{color:var(--soft);display:grid;place-items:center;flex:none}
+.ic:hover{color:var(--red)}
+.ic svg{width:20px;height:20px}
+.empty{padding:28px 18px 32px 68px;color:var(--soft);min-height:112px}
+.empty b{display:block;color:var(--ink);font:600 20px/1.3 "Shantell Sans",sans-serif;margin-bottom:4px}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 14px 10px 68px;border-top:2px solid var(--edge);color:var(--soft);font-size:15px;flex-wrap:wrap}
+.foot button{padding:0 10px;color:var(--red);font-weight:700;font-size:15px}
+.foot button:disabled{opacity:.35;cursor:default}
+.toast{position:fixed;left:50%;bottom:max(env(safe-area-inset-bottom),16px);transform:translate(-50%,140%);transition:transform .2s;
+  background:var(--ink);color:var(--pad);border-radius:12px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:10px;
+  box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:calc(100vw - 24px)}
+.toast.show{transform:translate(-50%,0)}
+.toast button{color:var(--bg);font-weight:700;padding:0 12px}
+.note{max-width:640px;margin:0 auto 24px;font-size:13px;color:light-dark(#5a4a08,#8a91a6);text-align:center;padding:0 12px}
+@media(max-width:420px){.top,form.add,.filters,.foot,.empty{padding-left:64px}}
+</style>
+</head>
+<body>
+<main class="pad">
+  <header class="top">
+    <h1>My to-do list</h1>
+    <p class="sub" id="count">Nothing yet</p>
+  </header>
+  <form class="add" id="addForm" autocomplete="off">
+    <label for="newTask" class="sr" hidden>New task</label>
+    <input type="text" id="newTask" placeholder="Add a task…" maxlength="300" enterkeyhint="done" aria-label="New task">
+    <button class="go" type="submit">Add</button>
+  </form>
+  <nav class="filters" aria-label="Show">
+    <button type="button" data-f="all" aria-pressed="true">All</button>
+    <button type="button" data-f="active" aria-pressed="false">Active</button>
+    <button type="button" data-f="done" aria-pressed="false">Done</button>
+  </nav>
+  <ul id="list" aria-live="polite"></ul>
+  <div class="empty" id="empty" hidden></div>
+  <footer class="foot">
+    <span id="left">0 left</span>
+    <button type="button" id="clearDone" disabled>Clear done</button>
+  </footer>
+</main>
+<p class="note">Tap a task to edit it. Your list is saved in this browser on this device.</p>
+<div class="toast" id="toast" role="status"><span id="toastMsg"></span><button type="button" id="undo">Undo</button></div>
+
+<script>
+{
+const KEY = 'todo.items.v1';
+const $ = id => document.getElementById(id);
+const list = $('list'), input = $('newTask');
+let filter = 'all', editing = null, lastRemoved = null, toastTimer;
+
+const load = () => { try { const d = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(d) ? d : []; } catch { return []; } };
+let items = load();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch {} };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+const iconEdit = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
+const iconDel = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+
+function render() {
+  const shown = items.filter(t => filter === 'all' || (filter === 'done' ? t.done : !t.done));
+  list.replaceChildren(...shown.map(t => {
+    const li = document.createElement('li');
+    li.dataset.id = t.id;
+    if (t.done) li.className = 'done';
+    const chk = document.createElement('input');
+    chk.type = 'checkbox'; chk.className = 'chk'; chk.checked = t.done;
+    chk.setAttribute('aria-label', (t.done ? 'Mark not done: ' : 'Mark done: ') + t.text);
+    li.append(chk);
+    if (editing === t.id) {
+      const ed = document.createElement('input');
+      ed.type = 'text'; ed.value = t.text; ed.maxLength = 300; ed.className = 'ed';
+      ed.setAttribute('aria-label', 'Edit task'); ed.enterKeyHint = 'done';
+      li.append(ed);
+      requestAnimationFrame(() => { ed.focus(); ed.setSelectionRange(ed.value.length, ed.value.length); });
+    } else {
+      const span = document.createElement('span');
+      span.className = 'txt'; span.textContent = t.text;
+      const eb = document.createElement('button');
+      eb.type = 'button'; eb.className = 'ic edit'; eb.innerHTML = iconEdit; eb.setAttribute('aria-label', 'Edit: ' + t.text);
+      li.append(span, eb);
+    }
+    const db = document.createElement('button');
+    db.type = 'button'; db.className = 'ic del'; db.innerHTML = iconDel; db.setAttribute('aria-label', 'Delete: ' + t.text);
+    li.append(db);
+    return li;
+  }));
+
+  const left = items.filter(t => !t.done).length, done = items.length - left;
+  $('left').textContent = left + (left === 1 ? ' task left' : ' tasks left');
+  $('count').textContent = items.length ? `${done} of ${items.length} done` : 'Nothing yet';
+  $('clearDone').disabled = !done;
+  document.querySelectorAll('.filters button').forEach(b => {
+    b.setAttribute('aria-pressed', b.dataset.f === filter);
+    const n = b.dataset.f === 'all' ? items.length : b.dataset.f === 'done' ? done : left;
+    b.textContent = b.dataset.f[0].toUpperCase() + b.dataset.f.slice(1) + (n ? ` (${n})` : '');
+  });
+
+  const empty = $('empty');
+  empty.hidden = shown.length > 0;
+  if (!shown.length) {
+    const msg = !items.length ? ['Your list is clear', 'Type a task above and press Add.']
+      : filter === 'done' ? ['Nothing finished yet', 'Tick a task when you finish it.']
+      : ['All done', 'Every task is ticked off. Nice work.'];
+    empty.innerHTML = '<b></b><span></span>';
+    empty.firstChild.textContent = msg[0]; empty.lastChild.textContent = msg[1];
+  }
+}
+
+function commitEdit(li) {
+  const ed = li.querySelector('input.ed');
+  const t = items.find(x => x.id === li.dataset.id);
+  if (!ed || !t) return;
+  const v = ed.value.trim();
+  editing = null;
+  if (v) { t.text = v; save(); render(); }
+  else remove(t.id);
+}
+
+function remove(id) {
+  const i = items.findIndex(x => x.id === id);
+  if (i < 0) return;
+  lastRemoved = { items: [items[i]], at: [i] };
+  items.splice(i, 1); save(); render();
+  toast('Task deleted');
+}
+
+function toast(msg) {
+  $('toastMsg').textContent = msg;
+  $('toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { $('toast').classList.remove('show'); lastRemoved = null; }, 5000);
+}
+
+$('addForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = input.value.trim();
+  if (!v) { input.focus(); return; }
+  items.unshift({ id: uid(), text: v, done: false, created: Date.now() });
+  input.value = '';
+  if (filter === 'done') filter = 'all';
+  save(); render(); input.focus();
+});
+
+list.addEventListener('change', e => {
+  if (!e.target.classList.contains('chk')) return;
+  const t = items.find(x => x.id === e.target.closest('li').dataset.id);
+  if (t) { t.done = e.target.checked; save(); render(); }
+});
+
+list.addEventListener('click', e => {
+  const li = e.target.closest('li'); if (!li) return;
+  if (e.target.closest('.del')) return remove(li.dataset.id);
+  if (e.target.closest('.edit') || e.target.closest('.txt')) {
+    if (editing) { const cur = list.querySelector('input.ed'); if (cur) return commitEdit(cur.closest('li')); }
+    editing = li.dataset.id; render();
+  }
+});
+
+list.addEventListener('keydown', e => {
+  if (!e.target.classList.contains('ed')) return;
+  if (e.key === 'Enter') { e.preventDefault(); commitEdit(e.target.closest('li')); }
+  if (e.key === 'Escape') { editing = null; render(); }
+});
+
+list.addEventListener('focusout', e => {
+  if (e.target.classList.contains('ed') && editing) commitEdit(e.target.closest('li'));
+});
+
+document.querySelector('.filters').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  filter = b.dataset.f; editing = null; render();
+});
+
+$('clearDone').addEventListener('click', () => {
+  const at = [], gone = [];
+  items.forEach((t, i) => { if (t.done) { at.push(i); gone.push(t); } });
+  if (!gone.length) return;
+  lastRemoved = { items: gone, at };
+  items = items.filter(t => !t.done); save(); render();
+  toast(gone.length === 1 ? '1 task cleared' : gone.length + ' tasks cleared');
+});
+
+$('undo').addEventListener('click', () => {
+  if (!lastRemoved) return;
+  lastRemoved.items.forEach((t, k) => items.splice(Math.min(lastRemoved.at[k], items.length), 0, t));
+  lastRemoved = null; save(); render();
+  $('toast').classList.remove('show');
+});
+
+window.addEventListener('storage', e => { if (e.key === KEY) { items = load(); render(); } });
+
+render();
+}
+</script>
+</body>
+</html>
