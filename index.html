@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f6d64a">
+<meta name="theme-color" content="#f7efd9">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="To-Do">
@@ -12,190 +12,251 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>My To-Do List</title>
-<meta name="claude:search" content="A personal to-do list app that looks like a yellow ruled legal pad. You add tasks, tick them off, edit or delete them, and filter by all, active or done. A Calendar tab shows the date today, a month grid and how many days are left in the month. Tasks are saved in this browser. Also known as a task list, checklist, planner or todo app.">
+<meta name="claude:search" content="A colourful personal to-do list app in soft yellow, green, red and brown. You add tasks, give each a colour, tick them off with a small confetti burst, edit, swipe or tap to delete, and filter by all, active or done; a ring shows progress. A Calendar tab shows today, a month grid you can page through, and how many days are left in the month. Also known as a task list, checklist, planner or todo app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shantell+Sans:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: friendly, quick, personal; a tool used one-handed on a phone.
-   IDEA: a yellow legal pad: ruled blue lines, a red margin, tasks written on the lines.
-   PICTURE: the pad itself is the page; the list fills the first screen.
-   COLOUR and TYPE: pad yellow, rule blue, margin red as the one accent; Shantell Sans title, Atkinson Hyperlegible body.
-   LAYOUT: one column up to 640px: title and count, add bar, filters, the list, footer actions. */
+/* VOICE: warm, playful and calm; a personal tool used one-handed on a phone.
+   IDEA: a set of soft coloured sticky tabs on a warm desk: every task is a little coloured card.
+   PICTURE: the list itself, with a progress ring in the header and the month grid on the Calendar tab.
+   COLOUR and TYPE: mild yellow, sage green, soft red and brown on warm sand; Shantell Sans titles, Atkinson Hyperlegible text.
+   LAYOUT: one column up to 640px: header with ring, tabs, add bar with colour dots, filters, cards, footer. */
 :root{color-scheme:light dark;
-  --bg:light-dark(#f6d64a,#17191f);--pad:light-dark(#fdf3b8,#22252d);--ink:light-dark(#1d2233,#eef0f5);
-  --soft:light-dark(#5b6075,#9aa1b5);--rule:light-dark(#9cc0e6,#343a49);--red:light-dark(#d8433a,#ff6b5e);
-  --done:light-dark(#8a8d99,#6c7285);--card:light-dark(#fffbe0,#2b2f39);--edge:light-dark(#e3cf68,#3b4150)}
+  --bg:light-dark(#f7efd9,#211d18);--pad:light-dark(#fffaf0,#2c2721);--ink:light-dark(#3b2f25,#f3eadc);--soft:light-dark(#7a6a5a,#b3a594);
+  --edge:light-dark(#eadcc0,#3d362e);
+  --y:light-dark(#f2d98d,#c9ab52);--y2:light-dark(#fbf1cf,#3a3322);
+  --g:light-dark(#9dbf95,#7fa476);--g2:light-dark(#e3eedd,#28332a);--gd:light-dark(#4f7047,#a9cf9f);
+  --r:light-dark(#e0978b,#d07f72);--r2:light-dark(#f8e0db,#3b2a27);--rd:light-dark(#a9493e,#f0a597);
+  --b:light-dark(#b48d68,#a17b56);--b2:light-dark(#efe2d2,#352c23);--bd:light-dark(#6e4f34,#d9b894)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;
-  min-height:100dvh;padding:max(env(safe-area-inset-top),12px) max(env(safe-area-inset-right),12px) max(env(safe-area-inset-bottom),12px) max(env(safe-area-inset-left),12px)}
-.pad{max-width:640px;margin:clamp(8px,4vw,40px) auto;background:var(--pad);border-radius:6px 6px 14px 14px;
-  box-shadow:0 1px 0 var(--edge),0 18px 40px -18px rgba(0,0,0,.45);position:relative;overflow:hidden}
-.pad::before{content:"";position:absolute;inset:0 auto 0 52px;width:2px;background:var(--red);opacity:.55;pointer-events:none}
-.top{padding:22px 18px 14px 68px;background:var(--card);border-bottom:2px solid var(--edge)}
-h1{font:800 clamp(30px,8vw,44px)/1.05 "Shantell Sans",system-ui,sans-serif;margin:0;text-wrap:balance}
-.sub{margin:6px 0 0;color:var(--soft);font-size:15px}
-form.add{display:flex;gap:8px;padding:14px 14px 10px 68px}
-input[type=text]{font:inherit;font-size:17px;color:var(--ink);background:var(--card);border:2px solid var(--edge);border-radius:10px;
-  padding:10px 12px;min-height:48px;width:100%}
-input[type=text]:focus{outline:none;border-color:var(--red)}
-button{font:inherit;cursor:pointer;color:inherit;background:none;border:0;border-radius:10px;min-height:44px;min-width:44px}
-button:focus-visible,.chk:focus-visible{outline:3px solid var(--red);outline-offset:2px}
-.go{background:var(--red);color:#fff;font-weight:700;padding:0 18px;flex:none}
-.filters{display:flex;gap:6px;padding:0 14px 10px 68px;flex-wrap:wrap}
-.filters button{padding:0 14px;font-size:15px;color:var(--soft);border:2px solid transparent}
-.filters button[aria-pressed=true]{color:var(--ink);border-color:var(--edge);background:var(--card);font-weight:700}
-ul{list-style:none;margin:0;padding:0;
-  background:repeating-linear-gradient(to bottom,transparent 0 55px,var(--rule) 55px 56px)}
-li{display:flex;align-items:center;gap:6px;min-height:56px;padding:0 6px 0 8px;animation:in .22s ease-out}
-@keyframes in{from{opacity:0;transform:translateY(-6px)}}
-@media(prefers-reduced-motion:reduce){li{animation:none}}
-.chk{appearance:none;flex:none;width:28px;height:28px;margin:8px 16px 8px 8px;border:2.5px solid var(--soft);border-radius:8px;cursor:pointer;display:grid;place-items:center;background:var(--card)}
-.chk:checked{background:var(--red);border-color:var(--red)}
+body{background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;min-height:100dvh;
+  background-image:radial-gradient(circle at 8% 4%,var(--y2) 0 18%,transparent 19%),radial-gradient(circle at 96% 30%,var(--g2) 0 14%,transparent 15%),radial-gradient(circle at 4% 88%,var(--r2) 0 12%,transparent 13%);
+  padding:max(env(safe-area-inset-top),10px) max(env(safe-area-inset-right),10px) max(env(safe-area-inset-bottom),10px) max(env(safe-area-inset-left),10px)}
+.app{max-width:640px;margin:clamp(6px,3vw,36px) auto;background:var(--pad);border-radius:24px;box-shadow:0 1px 0 var(--edge),0 24px 50px -28px rgba(80,50,20,.45);overflow:hidden}
+.top{display:flex;align-items:center;gap:16px;padding:22px 20px 16px;background:linear-gradient(120deg,var(--y2),var(--g2))}
+.top>div{flex:1}
+h1{font:800 clamp(26px,7.4vw,42px)/1.05 "Shantell Sans",system-ui,sans-serif;margin:0;white-space:nowrap}
+.sub{margin:4px 0 0;color:var(--soft);font-size:15px}
+.ring{flex:none;width:74px;height:74px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9}
+.ring .tr{stroke:var(--pad)}.ring .pr{stroke:var(--g);stroke-linecap:round;transition:stroke-dashoffset .6s cubic-bezier(.3,1.4,.5,1)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:800 18px "Shantell Sans",sans-serif;color:var(--gd)}
+.tabs{display:flex;gap:8px;padding:12px 16px 4px}
+.tabs a{flex:1;text-align:center;padding:10px 8px;min-height:46px;border-radius:99px;color:var(--soft);text-decoration:none;font-weight:700;background:var(--bg);transition:background .2s,color .2s}
+#tabTasks[aria-current=page]{background:var(--g);color:#22301f}
+#tabCal[aria-current=page]{background:var(--b);color:#fff}
+.tabs a:focus-visible{outline:3px solid var(--bd);outline-offset:2px}
+form.add{display:flex;gap:8px;padding:12px 16px 6px}
+input[type=text]{font:inherit;font-size:17px;color:var(--ink);background:var(--bg);border:2px solid var(--edge);border-radius:14px;padding:10px 14px;min-height:50px;width:100%}
+input[type=text]:focus{outline:none;border-color:var(--g)}
+button{font:inherit;cursor:pointer;color:inherit;background:none;border:0;border-radius:12px;min-height:44px;min-width:44px}
+button:focus-visible,.chk:focus-visible{outline:3px solid var(--bd);outline-offset:2px}
+.go{background:var(--r);color:#fff;font-weight:700;padding:0 20px;flex:none;border-radius:14px;transition:transform .12s}
+.go:active{transform:scale(.94)}
+.picks{display:flex;align-items:center;gap:6px;padding:2px 16px 6px;color:var(--soft);font-size:14px;flex-wrap:wrap}
+.dot{width:44px;height:44px;display:grid;place-items:center;border-radius:99px}
+.dot i{width:26px;height:26px;border-radius:99px;border:3px solid var(--pad);box-shadow:0 0 0 2px transparent;transition:transform .15s,box-shadow .15s}
+.dot[aria-pressed=true] i{transform:scale(1.15);box-shadow:0 0 0 2px var(--ink)}
+.c-yellow{--c:var(--y);--c2:var(--y2)}.c-green{--c:var(--g);--c2:var(--g2)}.c-red{--c:var(--r);--c2:var(--r2)}.c-brown{--c:var(--b);--c2:var(--b2)}
+.dot i,.tag{background:var(--c)}
+.filters{display:flex;gap:6px;padding:4px 16px 10px;flex-wrap:wrap}
+.filters button{padding:0 14px;font-size:15px;color:var(--soft);border-radius:99px;border:2px solid var(--edge)}
+.filters button[aria-pressed=true]{color:#2e2419;background:var(--y);border-color:var(--y);font-weight:700}
+ul{list-style:none;margin:0;padding:0 12px 8px;display:grid;gap:8px}
+li{display:flex;align-items:center;gap:4px;min-height:58px;padding:0 4px 0 0;background:var(--c2);border-radius:16px;overflow:hidden;
+  animation:in .28s cubic-bezier(.3,1.4,.5,1);touch-action:pan-y;transition:transform .2s,opacity .2s}
+li.drag{transition:none}
+@keyframes in{from{opacity:0;transform:scale(.92)}}
+.tag{flex:none;align-self:stretch;width:10px;margin-right:6px}
+.chk{appearance:none;flex:none;width:30px;height:30px;margin:7px 10px 7px 4px;border:2.5px solid var(--c);border-radius:10px;cursor:pointer;display:grid;place-items:center;background:var(--pad);transition:background .2s,transform .2s}
+.chk:checked{background:var(--g);border-color:var(--g);animation:pop .35s}
 .chk:checked::after{content:"";width:8px;height:14px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
-.txt{flex:1;padding:12px 4px;overflow-wrap:anywhere;cursor:text}
-li.done .txt{color:var(--done);text-decoration:line-through;text-decoration-thickness:2px}
-li input[type=text]{flex:1;min-height:44px;padding:6px 10px}
+@keyframes pop{50%{transform:scale(1.3)}}
+.txt{flex:1;padding:12px 2px;overflow-wrap:anywhere;cursor:text}
+li.done{background:var(--g2)}
+li.done .txt{color:var(--soft);text-decoration:line-through;text-decoration-thickness:2px;text-decoration-color:var(--g)}
+li input[type=text]{flex:1;min-height:44px;padding:6px 10px;background:var(--pad)}
 .ic{color:var(--soft);display:grid;place-items:center;flex:none}
-.ic:hover{color:var(--red)}
-.ic svg{width:20px;height:20px}
-.empty{padding:28px 18px 32px 68px;color:var(--soft);min-height:112px}
-.empty b{display:block;color:var(--ink);font:600 20px/1.3 "Shantell Sans",sans-serif;margin-bottom:4px}
-.foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 14px 10px 68px;border-top:2px solid var(--edge);color:var(--soft);font-size:15px;flex-wrap:wrap}
-.foot button{padding:0 10px;color:var(--red);font-weight:700;font-size:15px}
+.ic:hover{color:var(--rd)}.ic svg{width:20px;height:20px}
+.cdot{flex:none;display:grid;place-items:center}
+.cdot i{width:18px;height:18px;border-radius:99px;background:var(--c);border:2px solid var(--pad)}
+.empty{margin:4px 12px 12px;padding:26px 18px;border-radius:16px;background:var(--y2);text-align:center;color:var(--soft)}
+.empty b{display:block;color:var(--ink);font:600 21px/1.3 "Shantell Sans",sans-serif;margin-bottom:4px}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 16px 12px;color:var(--soft);font-size:15px;flex-wrap:wrap}
+.foot button{padding:0 12px;color:var(--rd);font-weight:700;font-size:15px}
 .foot button:disabled{opacity:.35;cursor:default}
-.toast{position:fixed;left:50%;bottom:max(env(safe-area-inset-bottom),16px);transform:translate(-50%,140%);transition:transform .2s;
-  background:var(--ink);color:var(--pad);border-radius:12px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:10px;
-  box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:calc(100vw - 24px)}
-.toast.show{transform:translate(-50%,0)}
-.toast button{color:var(--bg);font-weight:700;padding:0 12px}
-.tabs{display:flex;gap:0;padding:0 0 0 68px;background:var(--card);border-bottom:2px solid var(--edge)}
-.tabs a{flex:1;max-width:180px;text-align:center;padding:12px 8px;min-height:48px;color:var(--soft);text-decoration:none;font-weight:700;border-bottom:4px solid transparent;margin-bottom:-2px}
-.tabs a[aria-current=page]{color:var(--ink);border-color:var(--red)}
-.tabs a:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
-.cal{padding:18px 16px 22px 68px}
-.today{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
-.big{font:800 clamp(64px,22vw,104px)/.9 "Shantell Sans",sans-serif;color:var(--red)}
+.cal{padding:14px 16px 20px}
+.today{display:flex;align-items:center;gap:16px;padding:16px;border-radius:18px;background:var(--r2)}
+.big{font:800 clamp(60px,20vw,96px)/.9 "Shantell Sans",sans-serif;color:var(--rd)}
 .wd{font:800 clamp(24px,6vw,32px)/1.1 "Shantell Sans",sans-serif}
 .my{color:var(--soft)}
-.left{margin:18px 0 6px;font-size:19px}
-.left b{font:800 clamp(34px,10vw,48px)/1 "Shantell Sans",sans-serif;color:var(--ink);margin-right:6px}
-.bar{height:12px;border-radius:99px;background:var(--card);border:2px solid var(--edge);overflow:hidden}
-.bar i{display:block;height:100%;background:var(--red)}
-.facts{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--soft);font-size:15px;margin:6px 0 16px}
-.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;background:var(--card);border:2px solid var(--edge);border-radius:12px;padding:8px}
-.grid span{padding:6px 0;border-radius:99px;aspect-ratio:1;display:grid;place-items:center;font-size:15px}
-.grid .h{color:var(--soft);font-weight:700;font-size:13px;aspect-ratio:auto}
-.grid .past{color:var(--done)}
-.grid .now{background:var(--red);color:#fff;font-weight:700}
-.year{margin:14px 0 0;color:var(--soft);font-size:15px}
-.note{max-width:640px;margin:0 auto 24px;font-size:13px;color:light-dark(#5a4a08,#8a91a6);text-align:center;padding:0 12px}
-@media(max-width:420px){.top,form.add,.filters,.foot,.empty,.tabs,.cal{padding-left:64px}.cal{padding-right:10px}.grid{gap:2px;padding:6px}}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.stat{border-radius:16px;padding:12px 14px}
+.stat b{display:block;font:800 clamp(30px,9vw,42px)/1.05 "Shantell Sans",sans-serif}
+.stat.g{background:var(--g2)}.stat.g b{color:var(--gd)}
+.stat.y{background:var(--y2)}.stat.y b{color:var(--bd)}
+.stat span{font-size:15px;color:var(--soft)}
+.bar{height:12px;border-radius:99px;background:var(--b2);overflow:hidden;margin:2px 0 4px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--g),var(--y),var(--r));transition:width .6s}
+.facts{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--soft);font-size:14px;margin-bottom:12px}
+.mhead{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.mhead h2{margin:0;font:600 20px "Shantell Sans",sans-serif}
+.mhead button{background:var(--b2);color:var(--bd);font-weight:700;font-size:20px;border-radius:99px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;background:var(--b2);border-radius:18px;padding:8px}
+.grid button,.grid span{border-radius:99px;aspect-ratio:1;display:grid;place-items:center;font-size:15px;min-height:0;min-width:0;padding:0}
+.grid .h{color:var(--bd);font-weight:700;font-size:13px;aspect-ratio:auto;padding:4px 0}
+.grid button{background:var(--pad);transition:transform .12s}
+.grid button:active{transform:scale(.9)}
+.grid .we{background:var(--y2)}
+.grid .past{background:transparent;color:var(--soft)}
+.grid .now{background:var(--r);color:#fff;font-weight:700}
+.grid .sel{box-shadow:0 0 0 3px var(--g) inset;font-weight:700}
+.pick{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:var(--g2);min-height:48px}
+.year{margin:10px 0 0;color:var(--soft);font-size:15px}
+.toast{position:fixed;left:50%;bottom:max(env(safe-area-inset-bottom),16px);transform:translate(-50%,160%);transition:transform .25s;
+  background:var(--ink);color:var(--pad);border-radius:14px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:calc(100vw - 24px)}
+.toast.show{transform:translate(-50%,0)}
+.toast button{color:var(--y);font-weight:700;padding:0 12px}
+.note{max-width:640px;margin:0 auto 24px;font-size:13px;color:var(--soft);text-align:center;padding:0 12px}
+.bit{position:fixed;width:9px;height:9px;border-radius:2px;pointer-events:none;z-index:9;animation:fly .9s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--dx),var(--dy)) rotate(260deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){li,.chk:checked,.bit{animation:none}.bit{display:none}.ring .pr,.bar i{transition:none}}
+@media(max-width:380px){.ring{width:60px;height:60px}.top{padding:18px 14px 14px}}
 </style>
 </head>
 <body>
-<main class="pad">
+<main class="app">
   <header class="top">
-    <h1>My to-do list</h1>
-    <p class="sub" id="count">Nothing yet</p>
+    <div>
+      <h1>My to-do list</h1>
+      <p class="sub" id="count">Nothing yet</p>
+    </div>
+    <div class="ring" aria-hidden="true"><svg viewBox="0 0 80 80"><circle class="tr" cx="40" cy="40" r="32"/><circle class="pr" id="ring" cx="40" cy="40" r="32" stroke-dasharray="201.06" stroke-dashoffset="201.06"/></svg><b id="pct">0%</b></div>
   </header>
   <nav class="tabs" aria-label="Views">
     <a href="#tasks" id="tabTasks" aria-current="page">Tasks</a>
     <a href="#calendar" id="tabCal">Calendar</a>
   </nav>
   <section id="tasksView">
-  <form class="add" id="addForm" autocomplete="off">
-    <label for="newTask" class="sr" hidden>New task</label>
-    <input type="text" id="newTask" placeholder="Add a task…" maxlength="300" enterkeyhint="done" aria-label="New task">
-    <button class="go" type="submit">Add</button>
-  </form>
-  <nav class="filters" aria-label="Show">
-    <button type="button" data-f="all" aria-pressed="true">All</button>
-    <button type="button" data-f="active" aria-pressed="false">Active</button>
-    <button type="button" data-f="done" aria-pressed="false">Done</button>
-  </nav>
-  <ul id="list" aria-live="polite"></ul>
-  <div class="empty" id="empty" hidden></div>
-  <footer class="foot">
-    <span id="left">0 left</span>
-    <button type="button" id="clearDone" disabled>Clear done</button>
-  </footer>
+    <form class="add" id="addForm" autocomplete="off">
+      <input type="text" id="newTask" placeholder="Add a task…" maxlength="300" enterkeyhint="done" aria-label="New task">
+      <button class="go" type="submit">Add</button>
+    </form>
+    <div class="picks" id="picks" role="group" aria-label="Colour for new task">
+      <span>Colour</span>
+      <button type="button" class="dot c-yellow" data-c="yellow" aria-pressed="true" aria-label="Yellow"><i></i></button>
+      <button type="button" class="dot c-green" data-c="green" aria-pressed="false" aria-label="Green"><i></i></button>
+      <button type="button" class="dot c-red" data-c="red" aria-pressed="false" aria-label="Red"><i></i></button>
+      <button type="button" class="dot c-brown" data-c="brown" aria-pressed="false" aria-label="Brown"><i></i></button>
+    </div>
+    <nav class="filters" aria-label="Show">
+      <button type="button" data-f="all" aria-pressed="true">All</button>
+      <button type="button" data-f="active" aria-pressed="false">Active</button>
+      <button type="button" data-f="done" aria-pressed="false">Done</button>
+    </nav>
+    <ul id="list" aria-live="polite"></ul>
+    <div class="empty" id="empty" hidden></div>
+    <footer class="foot">
+      <span id="left">0 left</span>
+      <button type="button" id="clearDone" disabled>Clear done</button>
+    </footer>
   </section>
   <section id="calView" class="cal" hidden aria-label="Calendar">
     <div class="today">
       <div class="big" id="cDay"></div>
       <div><div class="wd" id="cWeekday"></div><div class="my" id="cMonthYear"></div></div>
     </div>
-    <p class="left"><b id="cLeft"></b><span id="cLeftLabel"></span></p>
+    <div class="stats">
+      <div class="stat g"><b id="cLeft"></b><span id="cLeftLabel"></span></div>
+      <div class="stat y"><b id="cYearLeft"></b><span>days left in the year</span></div>
+    </div>
     <div class="bar" aria-hidden="true"><i id="cBar"></i></div>
     <div class="facts"><span id="cDayOf"></span><span id="cIncl"></span></div>
-    <div class="grid" id="cGrid" aria-label="This month"></div>
+    <div class="mhead">
+      <button type="button" id="prevM" aria-label="Previous month">‹</button>
+      <h2 id="mTitle"></h2>
+      <button type="button" id="nextM" aria-label="Next month">›</button>
+    </div>
+    <div class="grid" id="cGrid"></div>
+    <p class="pick" id="pick" aria-live="polite">Tap any day to see how far it is from today.</p>
     <p class="year" id="cYear"></p>
   </section>
 </main>
-<p class="note" id="note">Tap a task to edit it. Your list is saved in this browser on this device.</p>
+<p class="note" id="note">Tap a task to edit it, tap its dot to change colour, swipe left to delete. Saved in this browser on this device.</p>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button type="button" id="undo">Undo</button></div>
 
 <script>
 {
-const KEY = 'todo.items.v1';
+const KEY = 'todo.items.v1', COLORS = ['yellow', 'green', 'red', 'brown'], CONF = ['#f2d98d', '#9dbf95', '#e0978b', '#b48d68'];
 const $ = id => document.getElementById(id);
 const list = $('list'), input = $('newTask');
-let filter = 'all', editing = null, lastRemoved = null, toastTimer;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let filter = 'all', editing = null, lastRemoved = null, toastTimer, newColor = 'yellow';
+try { newColor = COLORS.includes(localStorage.getItem('todo.color')) ? localStorage.getItem('todo.color') : 'yellow'; } catch {}
 
 const load = () => { try { const d = JSON.parse(localStorage.getItem(KEY)); return Array.isArray(d) ? d : []; } catch { return []; } };
 let items = load();
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch {} };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+const colorOf = t => COLORS.includes(t.color) ? t.color : 'yellow';
 
 const iconEdit = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
 const iconDel = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const el = (tag, cls, attrs = {}) => { const e = document.createElement(tag); if (cls) e.className = cls; for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
+
+function burst(x, y, n = 14) {
+  if (calm) return;
+  for (let i = 0; i < n; i++) {
+    const b = el('i', 'bit'), a = Math.random() * Math.PI * 2, r = 40 + Math.random() * 70;
+    b.style.cssText = `left:${x}px;top:${y}px;background:${CONF[i % 4]};--dx:${Math.cos(a) * r}px;--dy:${Math.sin(a) * r - 30}px`;
+    document.body.append(b); setTimeout(() => b.remove(), 950);
+  }
+}
 
 function render() {
   const shown = items.filter(t => filter === 'all' || (filter === 'done' ? t.done : !t.done));
   list.replaceChildren(...shown.map(t => {
-    const li = document.createElement('li');
+    const c = colorOf(t), li = el('li', 'c-' + c + (t.done ? ' done' : ''));
     li.dataset.id = t.id;
-    if (t.done) li.className = 'done';
-    const chk = document.createElement('input');
-    chk.type = 'checkbox'; chk.className = 'chk'; chk.checked = t.done;
-    chk.setAttribute('aria-label', (t.done ? 'Mark not done: ' : 'Mark done: ') + t.text);
-    li.append(chk);
+    const chk = el('input', 'chk', { type: 'checkbox', 'aria-label': (t.done ? 'Mark not done: ' : 'Mark done: ') + t.text });
+    chk.checked = t.done;
+    li.append(el('span', 'tag'), chk);
     if (editing === t.id) {
-      const ed = document.createElement('input');
-      ed.type = 'text'; ed.value = t.text; ed.maxLength = 300; ed.className = 'ed';
-      ed.setAttribute('aria-label', 'Edit task'); ed.enterKeyHint = 'done';
-      li.append(ed);
+      const ed = el('input', 'ed', { type: 'text', maxlength: 300, 'aria-label': 'Edit task', enterkeyhint: 'done' });
+      ed.value = t.text; li.append(ed);
       requestAnimationFrame(() => { ed.focus(); ed.setSelectionRange(ed.value.length, ed.value.length); });
     } else {
-      const span = document.createElement('span');
-      span.className = 'txt'; span.textContent = t.text;
-      const eb = document.createElement('button');
-      eb.type = 'button'; eb.className = 'ic edit'; eb.innerHTML = iconEdit; eb.setAttribute('aria-label', 'Edit: ' + t.text);
-      li.append(span, eb);
+      const span = el('span', 'txt'); span.textContent = t.text;
+      const cb = el('button', 'cdot', { type: 'button', 'aria-label': 'Change colour, now ' + c }); cb.innerHTML = '<i></i>';
+      const eb = el('button', 'ic edit', { type: 'button', 'aria-label': 'Edit: ' + t.text }); eb.innerHTML = iconEdit;
+      li.append(span, cb, eb);
     }
-    const db = document.createElement('button');
-    db.type = 'button'; db.className = 'ic del'; db.innerHTML = iconDel; db.setAttribute('aria-label', 'Delete: ' + t.text);
+    const db = el('button', 'ic del', { type: 'button', 'aria-label': 'Delete: ' + t.text }); db.innerHTML = iconDel;
     li.append(db);
     return li;
   }));
 
-  const left = items.filter(t => !t.done).length, done = items.length - left;
+  const left = items.filter(t => !t.done).length, done = items.length - left, pct = items.length ? Math.round(done / items.length * 100) : 0;
+  $('ring').style.strokeDashoffset = (201.06 * (1 - pct / 100)).toFixed(2);
+  $('pct').textContent = pct + '%';
   $('left').textContent = left + (left === 1 ? ' task left' : ' tasks left');
-  $('count').textContent = items.length ? `${done} of ${items.length} done` : 'Nothing yet';
+  $('count').textContent = !items.length ? 'Nothing yet. Add your first task.' : !left ? 'All done. Lovely work!' : `${done} of ${items.length} done`;
   $('clearDone').disabled = !done;
   document.querySelectorAll('.filters button').forEach(b => {
     b.setAttribute('aria-pressed', b.dataset.f === filter);
     const n = b.dataset.f === 'all' ? items.length : b.dataset.f === 'done' ? done : left;
     b.textContent = b.dataset.f[0].toUpperCase() + b.dataset.f.slice(1) + (n ? ` (${n})` : '');
   });
+  document.querySelectorAll('#picks .dot').forEach(d => d.setAttribute('aria-pressed', d.dataset.c === newColor));
 
   const empty = $('empty');
   empty.hidden = shown.length > 0;
   if (!shown.length) {
-    const msg = !items.length ? ['Your list is clear', 'Type a task above and press Add.']
+    const msg = !items.length ? ['Your list is clear', 'Type a task above, pick a colour and press Add.']
       : filter === 'done' ? ['Nothing finished yet', 'Tick a task when you finish it.']
       : ['All done', 'Every task is ticked off. Nice work.'];
     empty.innerHTML = '<b></b><span></span>';
@@ -204,13 +265,11 @@ function render() {
 }
 
 function commitEdit(li) {
-  const ed = li.querySelector('input.ed');
-  const t = items.find(x => x.id === li.dataset.id);
+  const ed = li.querySelector('input.ed'), t = items.find(x => x.id === li.dataset.id);
   if (!ed || !t) return;
   const v = ed.value.trim();
   editing = null;
-  if (v) { t.text = v; save(); render(); }
-  else remove(t.id);
+  if (v) { t.text = v; save(); render(); } else remove(t.id);
 }
 
 function remove(id) {
@@ -232,21 +291,38 @@ $('addForm').addEventListener('submit', e => {
   e.preventDefault();
   const v = input.value.trim();
   if (!v) { input.focus(); return; }
-  items.unshift({ id: uid(), text: v, done: false, created: Date.now() });
+  items.unshift({ id: uid(), text: v, done: false, color: newColor, created: Date.now() });
   input.value = '';
   if (filter === 'done') filter = 'all';
   save(); render(); input.focus();
 });
 
+$('picks').addEventListener('click', e => {
+  const d = e.target.closest('.dot'); if (!d) return;
+  newColor = d.dataset.c;
+  try { localStorage.setItem('todo.color', newColor); } catch {}
+  render();
+});
+
 list.addEventListener('change', e => {
   if (!e.target.classList.contains('chk')) return;
   const t = items.find(x => x.id === e.target.closest('li').dataset.id);
-  if (t) { t.done = e.target.checked; save(); render(); }
+  if (!t) return;
+  t.done = e.target.checked;
+  if (t.done) {
+    const r = e.target.getBoundingClientRect();
+    burst(r.left + r.width / 2, r.top + r.height / 2, items.every(x => x.done) ? 40 : 14);
+  }
+  save(); render();
 });
 
 list.addEventListener('click', e => {
   const li = e.target.closest('li'); if (!li) return;
   if (e.target.closest('.del')) return remove(li.dataset.id);
+  if (e.target.closest('.cdot')) {
+    const t = items.find(x => x.id === li.dataset.id);
+    t.color = COLORS[(COLORS.indexOf(colorOf(t)) + 1) % 4]; save(); render(); return;
+  }
   if (e.target.closest('.edit') || e.target.closest('.txt')) {
     if (editing) { const cur = list.querySelector('input.ed'); if (cur) return commitEdit(cur.closest('li')); }
     editing = li.dataset.id; render();
@@ -258,10 +334,29 @@ list.addEventListener('keydown', e => {
   if (e.key === 'Enter') { e.preventDefault(); commitEdit(e.target.closest('li')); }
   if (e.key === 'Escape') { editing = null; render(); }
 });
+list.addEventListener('focusout', e => { if (e.target.classList.contains('ed') && editing) commitEdit(e.target.closest('li')); });
 
-list.addEventListener('focusout', e => {
-  if (e.target.classList.contains('ed') && editing) commitEdit(e.target.closest('li'));
+let sw = null;
+list.addEventListener('pointerdown', e => {
+  const li = e.target.closest('li');
+  if (!li || e.pointerType === 'mouse' || e.target.closest('input,button')) return;
+  sw = { li, x: e.clientX, y: e.clientY, dx: 0, on: false };
 });
+list.addEventListener('pointermove', e => {
+  if (!sw) return;
+  sw.dx = Math.min(0, e.clientX - sw.x);
+  if (!sw.on && Math.abs(e.clientY - sw.y) > 12) { sw = null; return; }
+  if (sw.dx < -10) { sw.on = true; sw.li.classList.add('drag'); sw.li.style.transform = `translateX(${sw.dx}px)`; sw.li.style.opacity = 1 + sw.dx / 300; }
+});
+const endSwipe = () => {
+  if (!sw) return;
+  const { li, dx } = sw; sw = null;
+  li.classList.remove('drag');
+  if (dx < -90) { li.style.transform = 'translateX(-110%)'; li.style.opacity = 0; setTimeout(() => remove(li.dataset.id), 180); }
+  else { li.style.transform = ''; li.style.opacity = ''; }
+};
+list.addEventListener('pointerup', endSwipe);
+list.addEventListener('pointercancel', endSwipe);
 
 document.querySelector('.filters').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -286,12 +381,27 @@ $('undo').addEventListener('click', () => {
 
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-let calKey = '';
+const midnight = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+let calKey = '', view = null, picked = null;
+
+function renderGrid() {
+  const now = midnight(new Date()), y = view.getFullYear(), m = view.getMonth(), dim = new Date(y, m + 1, 0).getDate();
+  $('mTitle').textContent = MONTHS[m] + ' ' + y;
+  const first = (new Date(y, m, 1).getDay() + 6) % 7;
+  const cells = ['Mo','Tu','We','Th','Fr','Sa','Su'].map(h => `<span class="h">${h}</span>`);
+  for (let i = 0; i < first; i++) cells.push('<span></span>');
+  for (let n = 1; n <= dim; n++) {
+    const d = new Date(y, m, n), wd = d.getDay();
+    const cls = [+d === +now ? 'now' : d < now ? 'past' : (wd === 0 || wd === 6) ? 'we' : '', picked && +d === +picked ? 'sel' : ''].join(' ').trim();
+    cells.push(`<button type="button" data-d="${n}" class="${cls}"${+d === +now ? ' aria-current="date"' : ''} aria-label="${DAYS[wd]} ${n} ${MONTHS[m]}">${n}</button>`);
+  }
+  $('cGrid').innerHTML = cells.join('');
+}
+
 function renderCal() {
-  const d = new Date(), y = d.getFullYear(), m = d.getMonth(), day = d.getDate();
-  const key = y + '-' + m + '-' + day;
+  const d = new Date(), y = d.getFullYear(), m = d.getMonth(), day = d.getDate(), key = y + '-' + m + '-' + day;
   if (key === calKey) return;
-  calKey = key;
+  calKey = key; view = new Date(y, m, 1);
   const dim = new Date(y, m + 1, 0).getDate(), left = dim - day;
   $('cDay').textContent = day;
   $('cWeekday').textContent = DAYS[d.getDay()];
@@ -301,15 +411,22 @@ function renderCal() {
   $('cBar').style.width = (day / dim * 100).toFixed(1) + '%';
   $('cDayOf').textContent = 'Day ' + day + ' of ' + dim;
   $('cIncl').textContent = (left + 1) + ' including today';
-  const first = (new Date(y, m, 1).getDay() + 6) % 7;
-  const cells = ['Mo','Tu','We','Th','Fr','Sa','Su'].map(h => `<span class="h">${h}</span>`);
-  for (let i = 0; i < first; i++) cells.push('<span></span>');
-  for (let n = 1; n <= dim; n++) cells.push(`<span class="${n < day ? 'past' : n === day ? 'now' : ''}"${n === day ? ' aria-current="date"' : ''}>${n}</span>`);
-  $('cGrid').innerHTML = cells.join('');
-  const start = new Date(y, 0, 1), end = new Date(y, 11, 31);
-  const doy = Math.round((new Date(y, m, day) - start) / 864e5) + 1, diy = Math.round((end - start) / 864e5) + 1;
-  $('cYear').textContent = `Day ${doy} of ${y} · ${diy - doy} ${diy - doy === 1 ? 'day' : 'days'} left in the year`;
+  const start = new Date(y, 0, 1), doy = Math.round((new Date(y, m, day) - start) / 864e5) + 1, diy = Math.round((new Date(y, 11, 31) - start) / 864e5) + 1;
+  $('cYearLeft').textContent = diy - doy;
+  $('cYear').textContent = `Day ${doy} of ${diy} in ${y}`;
+  renderGrid();
 }
+
+$('prevM').addEventListener('click', () => { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); renderGrid(); });
+$('nextM').addEventListener('click', () => { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); renderGrid(); });
+$('cGrid').addEventListener('click', e => {
+  const b = e.target.closest('button[data-d]'); if (!b) return;
+  picked = new Date(view.getFullYear(), view.getMonth(), +b.dataset.d);
+  const diff = Math.round((picked - midnight(new Date())) / 864e5);
+  const label = `${DAYS[picked.getDay()]} ${picked.getDate()} ${MONTHS[picked.getMonth()]}`;
+  $('pick').textContent = diff === 0 ? label + ' is today.' : diff > 0 ? `${label} is in ${diff} ${diff === 1 ? 'day' : 'days'}.` : `${label} was ${-diff} ${diff === -1 ? 'day' : 'days'} ago.`;
+  renderGrid();
+});
 
 function route() {
   const cal = location.hash === '#calendar';
