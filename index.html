@@ -4,8 +4,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f6d64a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="To-Do">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
 <title>My To-Do List</title>
-<meta name="claude:search" content="A personal to-do list app that looks like a yellow ruled legal pad. You add tasks, tick them off, edit or delete them, and filter by all, active or done. Tasks are saved in this browser. Also known as a task list, checklist or todo app.">
+<meta name="claude:search" content="A personal to-do list app that looks like a yellow ruled legal pad. You add tasks, tick them off, edit or delete them, and filter by all, active or done. A Calendar tab shows the date today, a month grid and how many days are left in the month. Tasks are saved in this browser. Also known as a task list, checklist, planner or todo app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shantell+Sans:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
@@ -64,8 +71,28 @@ li input[type=text]{flex:1;min-height:44px;padding:6px 10px}
   box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:calc(100vw - 24px)}
 .toast.show{transform:translate(-50%,0)}
 .toast button{color:var(--bg);font-weight:700;padding:0 12px}
+.tabs{display:flex;gap:0;padding:0 0 0 68px;background:var(--card);border-bottom:2px solid var(--edge)}
+.tabs a{flex:1;max-width:180px;text-align:center;padding:12px 8px;min-height:48px;color:var(--soft);text-decoration:none;font-weight:700;border-bottom:4px solid transparent;margin-bottom:-2px}
+.tabs a[aria-current=page]{color:var(--ink);border-color:var(--red)}
+.tabs a:focus-visible{outline:3px solid var(--red);outline-offset:-3px}
+.cal{padding:18px 16px 22px 68px}
+.today{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.big{font:800 clamp(64px,22vw,104px)/.9 "Shantell Sans",sans-serif;color:var(--red)}
+.wd{font:800 clamp(24px,6vw,32px)/1.1 "Shantell Sans",sans-serif}
+.my{color:var(--soft)}
+.left{margin:18px 0 6px;font-size:19px}
+.left b{font:800 clamp(34px,10vw,48px)/1 "Shantell Sans",sans-serif;color:var(--ink);margin-right:6px}
+.bar{height:12px;border-radius:99px;background:var(--card);border:2px solid var(--edge);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--red)}
+.facts{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--soft);font-size:15px;margin:6px 0 16px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;background:var(--card);border:2px solid var(--edge);border-radius:12px;padding:8px}
+.grid span{padding:6px 0;border-radius:99px;aspect-ratio:1;display:grid;place-items:center;font-size:15px}
+.grid .h{color:var(--soft);font-weight:700;font-size:13px;aspect-ratio:auto}
+.grid .past{color:var(--done)}
+.grid .now{background:var(--red);color:#fff;font-weight:700}
+.year{margin:14px 0 0;color:var(--soft);font-size:15px}
 .note{max-width:640px;margin:0 auto 24px;font-size:13px;color:light-dark(#5a4a08,#8a91a6);text-align:center;padding:0 12px}
-@media(max-width:420px){.top,form.add,.filters,.foot,.empty{padding-left:64px}}
+@media(max-width:420px){.top,form.add,.filters,.foot,.empty,.tabs,.cal{padding-left:64px}.cal{padding-right:10px}.grid{gap:2px;padding:6px}}
 </style>
 </head>
 <body>
@@ -74,6 +101,11 @@ li input[type=text]{flex:1;min-height:44px;padding:6px 10px}
     <h1>My to-do list</h1>
     <p class="sub" id="count">Nothing yet</p>
   </header>
+  <nav class="tabs" aria-label="Views">
+    <a href="#tasks" id="tabTasks" aria-current="page">Tasks</a>
+    <a href="#calendar" id="tabCal">Calendar</a>
+  </nav>
+  <section id="tasksView">
   <form class="add" id="addForm" autocomplete="off">
     <label for="newTask" class="sr" hidden>New task</label>
     <input type="text" id="newTask" placeholder="Add a task…" maxlength="300" enterkeyhint="done" aria-label="New task">
@@ -90,8 +122,20 @@ li input[type=text]{flex:1;min-height:44px;padding:6px 10px}
     <span id="left">0 left</span>
     <button type="button" id="clearDone" disabled>Clear done</button>
   </footer>
+  </section>
+  <section id="calView" class="cal" hidden aria-label="Calendar">
+    <div class="today">
+      <div class="big" id="cDay"></div>
+      <div><div class="wd" id="cWeekday"></div><div class="my" id="cMonthYear"></div></div>
+    </div>
+    <p class="left"><b id="cLeft"></b><span id="cLeftLabel"></span></p>
+    <div class="bar" aria-hidden="true"><i id="cBar"></i></div>
+    <div class="facts"><span id="cDayOf"></span><span id="cIncl"></span></div>
+    <div class="grid" id="cGrid" aria-label="This month"></div>
+    <p class="year" id="cYear"></p>
+  </section>
 </main>
-<p class="note">Tap a task to edit it. Your list is saved in this browser on this device.</p>
+<p class="note" id="note">Tap a task to edit it. Your list is saved in this browser on this device.</p>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button type="button" id="undo">Undo</button></div>
 
 <script>
@@ -240,9 +284,52 @@ $('undo').addEventListener('click', () => {
   $('toast').classList.remove('show');
 });
 
+const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+let calKey = '';
+function renderCal() {
+  const d = new Date(), y = d.getFullYear(), m = d.getMonth(), day = d.getDate();
+  const key = y + '-' + m + '-' + day;
+  if (key === calKey) return;
+  calKey = key;
+  const dim = new Date(y, m + 1, 0).getDate(), left = dim - day;
+  $('cDay').textContent = day;
+  $('cWeekday').textContent = DAYS[d.getDay()];
+  $('cMonthYear').textContent = MONTHS[m] + ' ' + y;
+  $('cLeft').textContent = left === 0 ? 'Last' : left;
+  $('cLeftLabel').textContent = left === 0 ? 'day of ' + MONTHS[m] : (left === 1 ? 'day' : 'days') + ' left in ' + MONTHS[m];
+  $('cBar').style.width = (day / dim * 100).toFixed(1) + '%';
+  $('cDayOf').textContent = 'Day ' + day + ' of ' + dim;
+  $('cIncl').textContent = (left + 1) + ' including today';
+  const first = (new Date(y, m, 1).getDay() + 6) % 7;
+  const cells = ['Mo','Tu','We','Th','Fr','Sa','Su'].map(h => `<span class="h">${h}</span>`);
+  for (let i = 0; i < first; i++) cells.push('<span></span>');
+  for (let n = 1; n <= dim; n++) cells.push(`<span class="${n < day ? 'past' : n === day ? 'now' : ''}"${n === day ? ' aria-current="date"' : ''}>${n}</span>`);
+  $('cGrid').innerHTML = cells.join('');
+  const start = new Date(y, 0, 1), end = new Date(y, 11, 31);
+  const doy = Math.round((new Date(y, m, day) - start) / 864e5) + 1, diy = Math.round((end - start) / 864e5) + 1;
+  $('cYear').textContent = `Day ${doy} of ${y} · ${diy - doy} ${diy - doy === 1 ? 'day' : 'days'} left in the year`;
+}
+
+function route() {
+  const cal = location.hash === '#calendar';
+  $('tasksView').hidden = cal; $('calView').hidden = !cal; $('note').hidden = cal;
+  $('tabTasks').toggleAttribute('aria-current', !cal); $('tabCal').toggleAttribute('aria-current', cal);
+  (cal ? $('tabCal') : $('tabTasks')).setAttribute('aria-current', 'page');
+  if (cal) renderCal();
+}
+window.addEventListener('hashchange', route);
+setInterval(() => { if (!$('calView').hidden) renderCal(); }, 60000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('calView').hidden) renderCal(); });
+
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !/claude\.ai$|claudeusercontent\.com$/.test(location.hostname)) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
 window.addEventListener('storage', e => { if (e.key === KEY) { items = load(); render(); } });
 
 render();
+route();
 }
 </script>
 </body>
