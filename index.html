@@ -14,7 +14,7 @@
 <script>window.__bip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__bip=e;dispatchEvent(new Event('bip-ready'))});</script>
 <title>My To-Do List</title>
 <link rel="artifact-thumbnail" href="thumb.png">
-<meta name="claude:search" content="A colourful personal to-do list app with Today, This week and This month buckets, in soft yellow, green, red and brown. You add tasks, give each a colour, tick them off with a small confetti burst, edit, swipe or tap to delete, and filter by all, active or done; a ring shows progress. A bottom tab bar switches between Tasks, a Calendar view, a Year view with all twelve months of 2026 and 2027, and Settings (install help and Reset all); the Calendar shows today, a month grid you can page through, and how many days are left in the month. Tasks stay saved until you press Reset all. Also known as a task list, checklist, planner or todo app.">
+<meta name="claude:search" content="A colourful personal to-do list app with Today, This week and This month buckets, in soft yellow, green, red and brown. You add tasks, give each a colour, add timestamped comments to a task, tick them off with a small confetti burst, edit, swipe or tap to delete, and filter by all, active or done; a ring shows progress. A bottom tab bar switches between Tasks, a Calendar view, a Year view with all twelve months of 2026 and 2027, and Settings (install help and Reset all); the Calendar shows today, a month grid you can page through, and how many days are left in the month. Tasks stay saved until you press Reset all. Also known as a task list, checklist, planner or todo app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shantell+Sans:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
@@ -89,6 +89,21 @@ button:focus-visible,.chk:focus-visible{outline:3px solid var(--bd);outline-offs
 .meta{display:flex;align-items:center;gap:2px;margin-left:-6px}
 .meta .mv,.meta .cdot{min-height:34px}
 .meta .cdot{min-width:34px}
+.meta{flex-wrap:wrap}
+.nb{flex:none;display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:700;color:var(--soft);padding:0 8px;border-radius:99px;min-width:0}
+.nb svg{width:17px;height:17px;flex:none}
+.nb.on,.nb:hover{background:var(--pad);color:var(--ink)}
+.notes{flex:0 0 calc(100% - 12px);margin:0 0 10px 4px;padding:8px;border-radius:12px;background:var(--pad);display:grid;gap:6px}
+.note1{display:flex;align-items:flex-start;gap:6px;padding:6px 4px 6px 10px;border-radius:10px;background:var(--bg)}
+.note1>div{flex:1}
+.note1 p{margin:0;font-size:15px;overflow-wrap:anywhere;white-space:pre-wrap}
+.note1 time{font-size:12.5px;color:var(--soft)}
+.ndel{min-height:34px;min-width:34px;color:var(--soft);display:grid;place-items:center}
+.ndel svg{width:16px;height:16px}
+.ndel:hover{color:var(--rd)}
+.nadd{display:flex;gap:6px}
+.nadd input[type=text]{min-height:42px;padding:6px 10px;font-size:16px;background:var(--bg)}
+.ngo{background:var(--g);color:#22301f;font-weight:700;padding:0 14px;flex:none}
 .mv{flex:none;font-size:13px;font-weight:700;color:var(--soft);padding:0 8px;border-radius:99px;min-width:0;white-space:nowrap}
 .mv:hover{color:var(--ink);background:var(--pad)}
 @media(max-width:400px){.bks{gap:6px;padding-inline:10px}.bk{padding:8px}.bh svg{display:none}.bh b{font-size:15px}.mv{padding:0 4px;font-size:12px}}
@@ -96,11 +111,11 @@ button:focus-visible,.chk:focus-visible{outline:3px solid var(--bd);outline-offs
 .filters button{padding:0 14px;font-size:15px;color:var(--soft);border-radius:99px;border:2px solid var(--edge)}
 .filters button[aria-pressed=true]{color:#2e2419;background:var(--y);border-color:var(--y);font-weight:700}
 ul{list-style:none;margin:0;padding:0 12px 8px;display:grid;gap:8px}
-li{display:flex;align-items:center;gap:4px;min-height:58px;padding:0 4px 0 0;background:var(--c2);border-radius:16px;overflow:hidden;
+li{position:relative;display:flex;flex-wrap:wrap;align-items:center;gap:4px;min-height:58px;padding:0 4px 0 16px;background:var(--c2);border-radius:16px;overflow:hidden;
   animation:in .28s cubic-bezier(.3,1.4,.5,1);touch-action:pan-y;transition:transform .2s,opacity .2s}
 li.drag{transition:none}
 @keyframes in{from{opacity:0;transform:scale(.92)}}
-.tag{flex:none;align-self:stretch;width:10px;margin-right:6px}
+.tag{position:absolute;left:0;top:0;bottom:0;width:10px}
 .chk{appearance:none;flex:none;width:30px;height:30px;margin:7px 10px 7px 4px;border:2.5px solid var(--c);border-radius:10px;cursor:pointer;display:grid;place-items:center;background:var(--pad);transition:background .2s,transform .2s}
 .chk:checked{background:var(--g);border-color:var(--g);animation:pop .35s}
 .chk:checked::after{content:"";width:8px;height:14px;border:solid #fff;border-width:0 3px 3px 0;transform:translateY(-2px) rotate(45deg)}
@@ -299,6 +314,7 @@ summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:
         <li>Tap <b>Move to Week →</b> under a task to move it to the next bucket (Day, Week, Month, then back to Day).</li>
         <li>Tick the box when it's done. The ring shows your progress.</li>
         <li>Tap a task to edit it. Tap its dot to change its colour.</li>
+        <li>Tap the speech-bubble button under a task to add comments to it. Each comment shows when you wrote it and has its own ×.</li>
         <li>Tap <b>×</b> or swipe left to delete one task. Undo appears for a few seconds.</li>
         <li><b>Calendar</b> shows today and the days left. Tap a day to see how far away it is.</li>
         <li><b>Year</b> shows all 12 months of 2026 or 2027. Tap a month's name to open it in Calendar.</li>
@@ -337,7 +353,8 @@ try { newColor = COLORS.includes(localStorage.getItem('todo.color')) ? localStor
    Nothing is removed except by deleting a task or pressing Reset all. */
 const valid = t => t && typeof t.id === 'string' && typeof t.text === 'string';
 const BUCKETS = ['day', 'week', 'month'];
-const clean = t => ({ id: t.id, text: t.text, done: !!t.done, color: COLORS.includes(t.color) ? t.color : 'yellow', bucket: BUCKETS.includes(t.bucket) ? t.bucket : 'day', created: +t.created || Date.now() });
+const cleanNotes = n => Array.isArray(n) ? n.filter(x => x && typeof x.text === 'string' && x.text.trim()).map(x => ({ id: String(x.id || Math.random().toString(36).slice(2, 9)), text: x.text.slice(0, 1000), at: +x.at || Date.now() })) : [];
+const clean = t => ({ id: t.id, text: t.text, done: !!t.done, color: COLORS.includes(t.color) ? t.color : 'yellow', bucket: BUCKETS.includes(t.bucket) ? t.bucket : 'day', notes: cleanNotes(t.notes), created: +t.created || Date.now() });
 const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const load = () => { try { const d = JSON.parse(lsGet(KEY)); return Array.isArray(d) ? d.filter(valid).map(clean) : []; } catch { return []; } };
 let items = load(), savedAt = +lsGet('todo.savedAt') || 0;
@@ -433,6 +450,9 @@ const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 
 const colorOf = t => COLORS.includes(t.color) ? t.color : 'yellow';
 
 const iconEdit = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
+const iconNote = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12.5h5"/></svg>';
+const openNotes = new Set(); let focusNote = null;
+const fmtTime = ms => { const d = new Date(ms); return d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }) + ', ' + d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); };
 const iconDel = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
 const el = (tag, cls, attrs = {}) => { const e = document.createElement(tag); if (cls) e.className = cls; for (const k in attrs) e.setAttribute(k, attrs[k]); return e; };
 
@@ -488,11 +508,31 @@ function render() {
       const cb = el('button', 'cdot', { type: 'button', 'aria-label': 'Change colour, now ' + c }); cb.innerHTML = '<i></i>';
       const eb = el('button', 'ic edit', { type: 'button', 'aria-label': 'Edit: ' + t.text }); eb.innerHTML = iconEdit;
       const body = el('div', 'body'), meta = el('div', 'meta');
-      meta.append(mv, cb); body.append(span, meta);
+      var panel = null;
+      const n = (t.notes || []).length, isOpen = openNotes.has(t.id);
+      const nb = el('button', 'nb' + (isOpen ? ' on' : ''), { type: 'button', 'aria-expanded': isOpen, 'aria-label': (n ? n + ' comments on: ' : 'Add a comment to: ') + t.text });
+      nb.innerHTML = iconNote + '<span></span>'; nb.lastChild.textContent = n ? String(n) : '+';
+      meta.append(nb, mv, cb); body.append(span, meta);
+      if (isOpen) {
+        const pn = el('div', 'notes');
+        for (const x of t.notes || []) {
+          const row = el('div', 'note1'); row.dataset.nid = x.id;
+          const tx = el('p'); tx.textContent = x.text;
+          const tm = el('time'); tm.textContent = fmtTime(x.at);
+          const dx = el('button', 'ndel', { type: 'button', 'aria-label': 'Delete comment' }); dx.innerHTML = iconDel;
+          const wrap = el('div'); wrap.append(tx, tm); row.append(wrap, dx); pn.append(row);
+        }
+        const f = el('div', 'nadd');
+        const ni = el('input', 'ni', { type: 'text', maxlength: 1000, placeholder: 'Write a comment…', 'aria-label': 'New comment', enterkeyhint: 'send' });
+        const go = el('button', 'ngo', { type: 'button' }); go.textContent = 'Add';
+        f.append(ni, go); pn.append(f); panel = pn;
+        if (focusNote === t.id) requestAnimationFrame(() => ni.focus());
+      }
       li.append(body, eb);
     }
     const db = el('button', 'ic del', { type: 'button', 'aria-label': 'Delete: ' + t.text }); db.innerHTML = iconDel;
     li.append(db);
+    if (panel) li.append(panel);
     return li;
   }));
 
@@ -575,8 +615,26 @@ list.addEventListener('change', e => {
   save(); render();
 });
 
+function addNote(li) {
+  const t = items.find(x => x.id === li.dataset.id), ni = li.querySelector('.ni');
+  if (!t || !ni) return;
+  const v = ni.value.trim(); if (!v) { ni.focus(); return; }
+  t.notes = [...(t.notes || []), { id: uid(), text: v, at: Date.now() }];
+  focusNote = t.id; save(); render(); focusNote = null;
+}
 list.addEventListener('click', e => {
   const li = e.target.closest('li'); if (!li) return;
+  if (e.target.closest('.nb')) {
+    const id = li.dataset.id;
+    if (openNotes.has(id)) openNotes.delete(id); else { openNotes.add(id); focusNote = id; }
+    render(); focusNote = null; return;
+  }
+  if (e.target.closest('.ngo')) return addNote(li);
+  if (e.target.closest('.ndel')) {
+    const t = items.find(x => x.id === li.dataset.id), nid = e.target.closest('.note1').dataset.nid;
+    t.notes = (t.notes || []).filter(x => x.id !== nid); save(); render(); return;
+  }
+  if (e.target.closest('.notes')) return;
   if (e.target.closest('.del')) return remove(li.dataset.id);
   if (e.target.closest('.mv')) {
     const t = items.find(x => x.id === li.dataset.id);
@@ -594,6 +652,7 @@ list.addEventListener('click', e => {
 });
 
 list.addEventListener('keydown', e => {
+  if (e.target.classList.contains('ni') && e.key === 'Enter') { e.preventDefault(); return addNote(e.target.closest('li')); }
   if (!e.target.classList.contains('ed')) return;
   if (e.key === 'Enter') { e.preventDefault(); commitEdit(e.target.closest('li')); }
   if (e.key === 'Escape') { editing = null; held = false; render(); }
@@ -603,7 +662,7 @@ list.addEventListener('focusout', e => { if (e.target.classList.contains('ed') &
 let sw = null;
 list.addEventListener('pointerdown', e => {
   const li = e.target.closest('li');
-  if (!li || e.pointerType === 'mouse' || e.target.closest('input,button')) return;
+  if (!li || e.pointerType === 'mouse' || e.target.closest('input,button,.notes')) return;
   sw = { li, x: e.clientX, y: e.clientY, dx: 0, on: false };
 });
 list.addEventListener('pointermove', e => {

@@ -8,6 +8,7 @@ A simple personal to-do list app that works well on a phone.
 - Add a task (type it and press **Add** or Enter) and pick a colour: soft yellow, green, red or brown
 - Tick the box to mark a task done (with a small confetti burst); a ring at the top shows how much is done
 - Tap a task's colour dot to change its colour
+- Tap the speech-bubble button under a task to add comments; each one is timestamped and can be deleted on its own, and the button shows the count
 - Tap a task (or the pencil) to edit it; Enter saves, Escape cancels
 - Tap the X, or swipe left on a phone, to delete a task, with **Undo** for a few seconds
 - Filter by **All**, **Active** or **Done**, and **Clear done** in one tap
