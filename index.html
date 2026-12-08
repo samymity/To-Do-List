@@ -12,7 +12,7 @@
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
 <title>My To-Do List</title>
-<meta name="claude:search" content="A colourful personal to-do list app in soft yellow, green, red and brown. You add tasks, give each a colour, tick them off with a small confetti burst, edit, swipe or tap to delete, and filter by all, active or done; a ring shows progress. A Calendar tab shows today, a month grid you can page through, and how many days are left in the month. Also known as a task list, checklist, planner or todo app.">
+<meta name="claude:search" content="A colourful personal to-do list app in soft yellow, green, red and brown. You add tasks, give each a colour, tick them off with a small confetti burst, edit, swipe or tap to delete, and filter by all, active or done; a ring shows progress. A bottom tab bar switches to a Calendar view that shows today, a month grid you can page through, and how many days are left in the month. Also known as a task list, checklist, planner or todo app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shantell+Sans:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
@@ -34,7 +34,7 @@
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip;min-height:100dvh;
   background-image:radial-gradient(circle at 8% 4%,var(--y2) 0 18%,transparent 19%),radial-gradient(circle at 96% 30%,var(--g2) 0 14%,transparent 15%),radial-gradient(circle at 4% 88%,var(--r2) 0 12%,transparent 13%);
-  padding:max(env(safe-area-inset-top),10px) max(env(safe-area-inset-right),10px) max(env(safe-area-inset-bottom),10px) max(env(safe-area-inset-left),10px)}
+  padding:max(env(safe-area-inset-top),10px) max(env(safe-area-inset-right),10px) calc(96px + env(safe-area-inset-bottom)) max(env(safe-area-inset-left),10px)}
 .app{max-width:640px;margin:clamp(6px,3vw,36px) auto;background:var(--pad);border-radius:24px;box-shadow:0 1px 0 var(--edge),0 24px 50px -28px rgba(80,50,20,.45);overflow:hidden}
 .top{display:flex;align-items:center;gap:16px;padding:22px 20px 16px;background:linear-gradient(120deg,var(--y2),var(--g2))}
 .top>div{flex:1}
@@ -45,8 +45,12 @@ h1{font:800 clamp(26px,7.4vw,42px)/1.05 "Shantell Sans",system-ui,sans-serif;mar
 .ring circle{fill:none;stroke-width:9}
 .ring .tr{stroke:var(--pad)}.ring .pr{stroke:var(--g);stroke-linecap:round;transition:stroke-dashoffset .6s cubic-bezier(.3,1.4,.5,1)}
 .ring b{position:absolute;inset:0;display:grid;place-items:center;font:800 18px "Shantell Sans",sans-serif;color:var(--gd)}
-.tabs{display:flex;gap:8px;padding:12px 16px 4px}
-.tabs a{flex:1;text-align:center;padding:10px 8px;min-height:46px;border-radius:99px;color:var(--soft);text-decoration:none;font-weight:700;background:var(--bg);transition:background .2s,color .2s}
+.tabs{position:fixed;z-index:5;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:10px;
+  padding:8px max(env(safe-area-inset-right),12px) max(env(safe-area-inset-bottom),8px) max(env(safe-area-inset-left),12px);
+  background:var(--pad);border-top:2px solid var(--edge);box-shadow:0 -10px 30px -18px rgba(80,50,20,.4)}
+.tabs a{flex:1;max-width:220px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 8px;min-height:58px;border-radius:18px;color:var(--soft);text-decoration:none;font-weight:700;font-size:14px;transition:background .2s,color .2s}
+.tabs svg{width:26px;height:26px;transition:transform .2s}
+.tabs a[aria-current=page] svg{transform:translateY(-1px) scale(1.08)}
 #tabTasks[aria-current=page]{background:var(--g);color:#22301f}
 #tabCal[aria-current=page]{background:var(--b);color:#fff}
 .tabs a:focus-visible{outline:3px solid var(--bd);outline-offset:2px}
@@ -117,9 +121,9 @@ li input[type=text]{flex:1;min-height:44px;padding:6px 10px;background:var(--pad
 .grid .sel{box-shadow:0 0 0 3px var(--g) inset;font-weight:700}
 .pick{margin:10px 0 0;padding:12px 14px;border-radius:14px;background:var(--g2);min-height:48px}
 .year{margin:10px 0 0;color:var(--soft);font-size:15px}
-.toast{position:fixed;left:50%;bottom:max(env(safe-area-inset-bottom),16px);transform:translate(-50%,160%);transition:transform .25s;
+.toast{position:fixed;z-index:6;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translate(-50%,40px);opacity:0;pointer-events:none;transition:transform .25s,opacity .25s;
   background:var(--ink);color:var(--pad);border-radius:14px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.3);max-width:calc(100vw - 24px)}
-.toast.show{transform:translate(-50%,0)}
+.toast.show{transform:translate(-50%,0);opacity:1;pointer-events:auto}
 .toast button{color:var(--y);font-weight:700;padding:0 12px}
 .note{max-width:640px;margin:0 auto 24px;font-size:13px;color:var(--soft);text-align:center;padding:0 12px}
 .bit{position:fixed;width:9px;height:9px;border-radius:2px;pointer-events:none;z-index:9;animation:fly .9s ease-out forwards}
@@ -137,10 +141,6 @@ li input[type=text]{flex:1;min-height:44px;padding:6px 10px;background:var(--pad
     </div>
     <div class="ring" aria-hidden="true"><svg viewBox="0 0 80 80"><circle class="tr" cx="40" cy="40" r="32"/><circle class="pr" id="ring" cx="40" cy="40" r="32" stroke-dasharray="201.06" stroke-dashoffset="201.06"/></svg><b id="pct">0%</b></div>
   </header>
-  <nav class="tabs" aria-label="Views">
-    <a href="#tasks" id="tabTasks" aria-current="page">Tasks</a>
-    <a href="#calendar" id="tabCal">Calendar</a>
-  </nav>
   <section id="tasksView">
     <form class="add" id="addForm" autocomplete="off">
       <input type="text" id="newTask" placeholder="Add a task…" maxlength="300" enterkeyhint="done" aria-label="New task">
@@ -186,7 +186,11 @@ li input[type=text]{flex:1;min-height:44px;padding:6px 10px;background:var(--pad
     <p class="year" id="cYear"></p>
   </section>
 </main>
-<p class="note" id="note">Tap a task to edit it, tap its dot to change colour, swipe left to delete. Saved in this browser on this device.</p>
+<p class="note" id="note">Tap a task to edit it, tap its dot to change colour, swipe left to delete. Saved in this browser on this device. Switch views with the bar at the bottom.</p>
+<nav class="tabs" aria-label="Views">
+  <a href="#tasks" id="tabTasks" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9l1.5 1.5L12 8M8 15l1.5 1.5L12 14M14.5 9.5H17M14.5 15.5H17"/></svg>Tasks</a>
+  <a href="#calendar" id="tabCal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15.5" r="1.6" fill="currentColor"/></svg>Calendar</a>
+</nav>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button type="button" id="undo">Undo</button></div>
 
 <script>
@@ -433,7 +437,8 @@ function route() {
   $('tasksView').hidden = cal; $('calView').hidden = !cal; $('note').hidden = cal;
   $('tabTasks').toggleAttribute('aria-current', !cal); $('tabCal').toggleAttribute('aria-current', cal);
   (cal ? $('tabCal') : $('tabTasks')).setAttribute('aria-current', 'page');
-  if (cal) renderCal();
+  if (cal) { renderCal(); $('toast').classList.remove('show'); }
+  scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
 setInterval(() => { if (!$('calView').hidden) renderCal(); }, 60000);
