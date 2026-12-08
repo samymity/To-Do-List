@@ -4,6 +4,7 @@ A simple personal to-do list app that works well on a phone.
 
 ## What it does
 
+- Three buckets at the top of Tasks: **Today**, **Week** and **Month**, each with its count, time left and a progress bar. New tasks go into the bucket you're in; **Move to …** sends a task to the next bucket
 - Add a task (type it and press **Add** or Enter) and pick a colour: soft yellow, green, red or brown
 - Tick the box to mark a task done (with a small confetti burst); a ring at the top shows how much is done
 - Tap a task's colour dot to change its colour
