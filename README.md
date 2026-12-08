@@ -4,12 +4,11 @@ A simple personal to-do list app that works well on a phone.
 
 ## What it does
 
-- Three buckets at the top of Tasks: **Today**, **Week** and **Month**, each with its count, time left and a progress bar. New tasks go into the bucket you're in; **Move to …** sends a task to the next bucket
+- Three buckets at the top of Tasks: **Today**, **Week** and **Month**, each with its count, time left and a progress bar. New tasks go into the bucket you're in; the small **→ Day / → Week / → Month** buttons on a card move it
 - Add a task (type it and press **Add** or Enter) and pick a colour: soft yellow, green, red or brown
 - Tick the box to mark a task done (with a small confetti burst); a ring at the top shows how much is done
 - Tap a task's colour dot to change its colour
-- Tap the speech-bubble button under a task to add comments; each one is timestamped and can be deleted on its own, and the button shows the count
-- Tap a task (or the pencil) to edit it; Enter saves, Escape cancels
+- Tap a task card to open it full screen: rename it, mark it done, change its bucket or colour, and read or write comments (timestamped, each deletable). **Back** (or the phone's back gesture) returns to the list
 - Tap the X, or swipe left on a phone, to delete a task, with **Undo** for a few seconds
 - Filter by **All**, **Active** or **Done**, and **Clear done** in one tap
 - A bottom tab bar, like a phone app, switches between **Tasks** and **Calendar**
