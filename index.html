@@ -14,7 +14,7 @@
 <script>window.__bip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__bip=e;dispatchEvent(new Event('bip-ready'))});</script>
 <title>My To-Do List</title>
 <link rel="artifact-thumbnail" href="thumb.png">
-<meta name="claude:search" content="A colourful personal to-do list app in soft yellow, green, red and brown. You add tasks, give each a colour, tick them off with a small confetti burst, edit, swipe or tap to delete, and filter by all, active or done; a ring shows progress. A bottom tab bar switches to a Calendar view that shows today, a month grid you can page through, and how many days are left in the month. Tasks stay saved until you press Reset all. Also known as a task list, checklist, planner or todo app.">
+<meta name="claude:search" content="A colourful personal to-do list app in soft yellow, green, red and brown. You add tasks, give each a colour, tick them off with a small confetti burst, edit, swipe or tap to delete, and filter by all, active or done; a ring shows progress. A bottom tab bar switches between Tasks, a Calendar view and Settings (install help and Reset all); the Calendar shows today, a month grid you can page through, and how many days are left in the month. Tasks stay saved until you press Reset all. Also known as a task list, checklist, planner or todo app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shantell+Sans:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
@@ -50,11 +50,12 @@ h1{font:800 clamp(26px,7.4vw,42px)/1.05 "Shantell Sans",system-ui,sans-serif;mar
 .tabs{position:fixed;z-index:5;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:10px;
   padding:8px max(env(safe-area-inset-right),12px) max(env(safe-area-inset-bottom),8px) max(env(safe-area-inset-left),12px);
   background:var(--pad);border-top:2px solid var(--edge);box-shadow:0 -10px 30px -18px rgba(80,50,20,.4)}
-.tabs a{flex:1;max-width:220px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 8px;min-height:58px;border-radius:18px;color:var(--soft);text-decoration:none;font-weight:700;font-size:14px;transition:background .2s,color .2s}
+.tabs a{flex:1;max-width:200px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 8px;min-height:58px;border-radius:18px;color:var(--soft);text-decoration:none;font-weight:700;font-size:14px;transition:background .2s,color .2s}
 .tabs svg{width:26px;height:26px;transition:transform .2s}
 .tabs a[aria-current=page] svg{transform:translateY(-1px) scale(1.08)}
 #tabTasks[aria-current=page]{background:var(--g);color:#22301f}
 #tabCal[aria-current=page]{background:var(--b);color:#fff}
+#tabSet[aria-current=page]{background:var(--y);color:#2e2419}
 .tabs a:focus-visible{outline:3px solid var(--bd);outline-offset:2px}
 form.add{display:flex;gap:8px;padding:12px 16px 6px}
 input[type=text]{font:inherit;font-size:17px;color:var(--ink);background:var(--bg);border:2px solid var(--edge);border-radius:14px;padding:10px 14px;min-height:50px;width:100%}
@@ -95,18 +96,24 @@ li input[type=text]{flex:1;min-height:44px;padding:6px 10px;background:var(--pad
 .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 16px 12px;color:var(--soft);font-size:15px;flex-wrap:wrap}
 .foot button{padding:0 12px;color:var(--rd);font-weight:700;font-size:15px}
 .foot button:disabled{opacity:.35;cursor:default}
-.inst{display:flex;align-items:center;gap:12px;margin:12px 12px 0;padding:12px 14px;border-radius:16px;background:var(--g2)}
-.inst[hidden]{display:none}
-.inst img{width:44px;height:44px;border-radius:11px;flex:none}
-.inst p{margin:0;flex:1;font-size:14px;color:var(--soft)}
-.inst p b{display:block;color:var(--ink);font-size:16px}
-.inst .ib{background:var(--gd);color:var(--pad);font-weight:700;padding:0 16px;border-radius:99px;flex:none}
-.inst .ix{color:var(--soft);font-size:22px;flex:none;min-width:36px}
-.steps{margin:0 0 16px;padding-left:22px;color:var(--ink)}
-.steps li{display:list-item;min-height:0;background:none;padding:3px 0;animation:none;border-radius:0}
-.data{margin:4px 12px 14px;padding:12px 14px;border-radius:16px;background:var(--b2);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.data p{margin:0;font-size:14px;color:var(--bd);flex:1 1 200px}
-.data p b{display:block;font-size:15px}
+.set{padding:14px 14px 20px}
+.set>h2{margin:0 4px 10px;font:800 28px/1.1 "Shantell Sans",sans-serif}
+.card{border-radius:18px;padding:16px;margin-bottom:10px}
+.card.g{background:var(--g2)}.card.b{background:var(--b2)}.card.y{background:var(--y2)}
+.card h3{margin:0 0 4px;font:600 20px/1.2 "Shantell Sans",sans-serif}
+.card p{margin:0 0 10px;color:var(--soft);font-size:15px}
+.card p b{display:block;color:var(--bd)}
+.ch{display:flex;gap:12px;align-items:flex-start}
+.ch img{width:48px;height:48px;border-radius:12px;flex:none}
+.ib{background:var(--gd);color:var(--pad);font-weight:700;padding:0 22px;border-radius:99px;width:100%;margin:4px 0 10px}
+.ib:disabled{opacity:.5}
+.hint{font-size:14px!important}
+details{border-top:2px solid var(--pad);padding:8px 0 0;margin-top:6px}
+summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center}
+.steps,.tips{margin:4px 0 6px;padding-left:22px;display:block}
+.steps{list-style:decimal}.tips{list-style:disc}
+.steps li,.tips li{display:list-item;min-height:0;background:none;padding:3px 0;animation:none;border-radius:0}
+.tips{padding-left:20px;color:var(--ink);font-size:15px}
 .reset{background:var(--pad);color:var(--rd);font-weight:700;font-size:15px;padding:0 16px;border:2px solid var(--r);border-radius:99px}
 .dlg{position:fixed;inset:0;z-index:8;display:grid;place-items:center;padding:20px;background:rgba(40,28,18,.45)}
 .dlg[hidden]{display:none}
@@ -165,12 +172,6 @@ li input[type=text]{flex:1;min-height:44px;padding:6px 10px;background:var(--pad
     </div>
     <div class="ring" aria-hidden="true"><svg viewBox="0 0 80 80"><circle class="tr" cx="40" cy="40" r="32"/><circle class="pr" id="ring" cx="40" cy="40" r="32" stroke-dasharray="201.06" stroke-dashoffset="201.06"/></svg><b id="pct">0%</b></div>
   </header>
-  <div class="inst" id="inst" hidden>
-    <img src="icon-192.png" alt="">
-    <p><b>Install as an app</b>Put it on your home screen. Opens full screen, works offline.</p>
-    <button type="button" class="ib" id="instBtn">Install</button>
-    <button type="button" class="ix" id="instX" aria-label="Hide install tip">×</button>
-  </div>
   <section id="tasksView">
     <form class="add" id="addForm" autocomplete="off">
       <input type="text" id="newTask" placeholder="Add a task…" maxlength="300" enterkeyhint="done" aria-label="New task">
@@ -194,10 +195,6 @@ li input[type=text]{flex:1;min-height:44px;padding:6px 10px;background:var(--pad
       <span id="left">0 left</span>
       <button type="button" id="clearDone" disabled>Clear done</button>
     </footer>
-    <div class="data">
-      <p id="storeMsg"><b>Saved on this device</b>Your tasks stay until you press Reset all.</p>
-      <button type="button" class="reset" id="resetAll">Reset all</button>
-    </div>
   </section>
   <section id="calView" class="cal" hidden aria-label="Calendar">
     <div class="today">
@@ -219,24 +216,50 @@ li input[type=text]{flex:1;min-height:44px;padding:6px 10px;background:var(--pad
     <p class="pick" id="pick" aria-live="polite">Tap any day to see how far it is from today.</p>
     <p class="year" id="cYear"></p>
   </section>
+  <section id="setView" class="set" hidden aria-label="Settings">
+    <h2>Settings</h2>
+    <div class="card g">
+      <div class="ch"><img src="icon-192.png" alt=""><div><h3>Install as an app</h3><p id="instState">Put it on your home screen. It opens full screen and works offline.</p></div></div>
+      <button type="button" class="ib" id="instBtn">Install app</button>
+      <p class="hint" id="instHint" hidden></p>
+      <details id="andHow"><summary>On Android (Chrome)</summary><ol class="steps">
+        <li>Open the app's link in <b>Chrome</b> and wait a few seconds.</li>
+        <li>Tap <b>Install app</b> above. If nothing pops up, tap Chrome's <b>⋮</b> menu.</li>
+        <li>Tap <b>Install app</b> (or <b>Add to Home screen</b>), then <b>Install</b>.</li></ol></details>
+      <details id="iosHow"><summary>On iPhone (Safari)</summary><ol class="steps">
+        <li>Open the app's link in <b>Safari</b>.</li>
+        <li>Tap <b>Share</b> (the square with an arrow).</li>
+        <li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol></details>
+    </div>
+    <div class="card b">
+      <h3>Your data</h3>
+      <p id="storeMsg"><b>Saved on this device</b>Your tasks stay until you press Reset all.</p>
+      <p class="hint" id="dataCount"></p>
+      <button type="button" class="reset" id="resetAll">Reset all</button>
+      <p class="hint">Reset all deletes every task and setting. It asks you first.</p>
+    </div>
+    <div class="card y">
+      <h3>How to use</h3>
+      <ul class="tips">
+        <li>Type a task, pick a colour and press <b>Add</b>.</li>
+        <li>Tick the box when it's done. The ring shows your progress.</li>
+        <li>Tap a task to edit it. Tap its dot to change its colour.</li>
+        <li>Tap <b>×</b> or swipe left to delete one task. Undo appears for a few seconds.</li>
+        <li><b>Calendar</b> shows today and the days left. Tap a day to see how far away it is.</li>
+      </ul>
+    </div>
+  </section>
 </main>
-<p class="note" id="note">Tap a task to edit it, tap its dot to change colour, swipe left to delete. Saved on this device until you press Reset all. Switch views with the bar at the bottom.</p>
 <nav class="tabs" aria-label="Views">
   <a href="#tasks" id="tabTasks" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9l1.5 1.5L12 8M8 15l1.5 1.5L12 14M14.5 9.5H17M14.5 15.5H17"/></svg>Tasks</a>
   <a href="#calendar" id="tabCal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15.5" r="1.6" fill="currentColor"/></svg>Calendar</a>
+  <a href="#settings" id="tabSet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</a>
 </nav>
 <div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgT">
   <div>
     <h2 id="dlgT">Reset everything?</h2>
     <p id="dlgP">This deletes all your tasks and settings for good. It can't be undone.</p>
     <div class="row"><button type="button" class="no" id="dlgNo">Keep my tasks</button><button type="button" class="yes" id="dlgYes">Delete all</button></div>
-  </div>
-</div>
-<div class="dlg" id="howDlg" hidden role="dialog" aria-modal="true" aria-labelledby="howT">
-  <div>
-    <h2 id="howT" style="color:var(--gd)">Install the app</h2>
-    <ol class="steps" id="howSteps"></ol>
-    <div class="row"><button type="button" class="no" id="howOk">Got it</button></div>
   </div>
 </div>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button type="button" id="undo">Undo</button></div>
@@ -577,11 +600,14 @@ $('cGrid').addEventListener('click', e => {
 });
 
 function route() {
-  const cal = location.hash === '#calendar';
-  $('tasksView').hidden = cal; $('calView').hidden = !cal; $('note').hidden = cal;
-  $('tabTasks').toggleAttribute('aria-current', !cal); $('tabCal').toggleAttribute('aria-current', cal);
-  (cal ? $('tabCal') : $('tabTasks')).setAttribute('aria-current', 'page');
-  if (cal) { renderCal(); $('toast').classList.remove('show'); }
+  const v = location.hash === '#calendar' ? 'cal' : location.hash === '#settings' ? 'set' : 'tasks';
+  $('tasksView').hidden = v !== 'tasks'; $('calView').hidden = v !== 'cal'; $('setView').hidden = v !== 'set';
+  for (const [id, k] of [['tabTasks', 'tasks'], ['tabCal', 'cal'], ['tabSet', 'set']]) {
+    if (k === v) $(id).setAttribute('aria-current', 'page'); else $(id).removeAttribute('aria-current');
+  }
+  if (v !== 'tasks') $('toast').classList.remove('show');
+  if (v === 'cal') renderCal();
+  if (v === 'set') renderSet();
   scrollTo(0, 0);
 }
 window.addEventListener('hashchange', route);
@@ -594,33 +620,36 @@ if ('serviceWorker' in navigator && onWeb) navigator.serviceWorker.register('sw.
 /* Install as an app: Android/desktop Chrome and Edge give a real install prompt; iPhone needs Share > Add to Home Screen. */
 const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 const ios = /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-let instHidden = false; try { instHidden = localStorage.getItem('todo.instHidden') === '1'; } catch {}
-const showInst = () => { $('inst').hidden = standalone || !onWeb || instHidden; };
-showInst();
-addEventListener('bip-ready', () => { instHidden = false; showInst(); });
-addEventListener('appinstalled', () => { $('inst').hidden = true; window.__bip = null; toast('Installed. Open it from your home screen.', false); });
-$('instX').addEventListener('click', () => { $('inst').hidden = true; try { localStorage.setItem('todo.instHidden', '1'); } catch {} });
+function renderSet() {
+  const n = items.length, d = items.filter(t => t.done).length;
+  $('dataCount').textContent = n ? `${n} ${n === 1 ? 'task' : 'tasks'} saved (${d} done).` : 'No tasks saved yet.';
+  const b = $('instBtn'), st = $('instState'), h = $('instHint');
+  h.hidden = true;
+  if (standalone) { st.textContent = 'Installed. You are using it as an app right now.'; b.hidden = true; }
+  else if (!onWeb) { st.textContent = 'Install works from your app link (samymity.github.io/To-Do-List). Open that link on your phone, then come here.'; b.hidden = true; }
+  else { b.hidden = false; b.textContent = ios ? 'Show me how' : 'Install app'; }
+  $(ios ? 'iosHow' : 'andHow').open = true;
+}
+addEventListener('bip-ready', () => { if (!$('setView').hidden) renderSet(); });
+addEventListener('appinstalled', () => { window.__bip = null; toast('Installed. Open it from your home screen.', false); $('instState').textContent = 'Installed. Open it from your home screen.'; $('instBtn').hidden = true; });
 $('instBtn').addEventListener('click', async () => {
-  const bip = window.__bip;
+  const bip = window.__bip, h = $('instHint');
   if (bip) {
     bip.prompt();
-    try { const r = await bip.userChoice; if (r.outcome === 'accepted') $('inst').hidden = true; } catch {}
+    try { const r = await bip.userChoice; if (r.outcome !== 'accepted') { h.hidden = false; h.textContent = 'No problem. Tap Install app again any time.'; } } catch {}
     window.__bip = null; return;
   }
-  const steps = ios
-    ? ['Open this page in <b>Safari</b>.', 'Tap the <b>Share</b> button (square with an arrow).', 'Scroll and tap <b>Add to Home Screen</b>, then <b>Add</b>.']
-    : ['Open this page in <b>Chrome</b>.', 'Tap the <b>⋮</b> menu at the top right.', 'Tap <b>Install app</b> or <b>Add to Home screen</b>, then <b>Install</b>.', 'If you only see a shortcut option, wait a few seconds after the page loads and try again.'];
-  $('howSteps').innerHTML = steps.map(x => '<li>' + x + '</li>').join('');
-  $('howDlg').hidden = false; $('howOk').focus();
+  h.hidden = false;
+  h.textContent = ios ? 'Follow the iPhone steps below.' : 'Your browser hasn\u2019t offered the install box yet. Use the Android steps below with Chrome\u2019s \u22ee menu.';
+  const d = $(ios ? 'iosHow' : 'andHow'); d.open = true; d.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
 });
-$('howOk').addEventListener('click', () => { $('howDlg').hidden = true; });
 
 window.addEventListener('storage', e => { if (e.key === KEY) { items = load(); render(); } });
 
 const dlg = $('dlg');
 $('resetAll').addEventListener('click', () => { dlg.hidden = false; $('dlgNo').focus(); });
 $('dlgNo').addEventListener('click', () => { dlg.hidden = true; $('resetAll').focus(); });
-$('dlgYes').addEventListener('click', () => { dlg.hidden = true; resetAll(); toast('Everything has been reset', false); });
+$('dlgYes').addEventListener('click', () => { dlg.hidden = true; resetAll(); renderSet(); toast('Everything has been reset', false); });
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.hidden = true; });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !dlg.hidden) dlg.hidden = true; });
 
