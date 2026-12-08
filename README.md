@@ -12,6 +12,7 @@ A simple personal to-do list app that works well on a phone.
 - Tap the X, or swipe left on a phone, to delete a task, with **Undo** for a few seconds
 - Filter by **All**, **Active** or **Done**, and **Clear done** in one tap
 - A bottom tab bar, like a phone app, switches between **Tasks** and **Calendar**
+- **Year** tab: all 12 months of 2026 or 2027 with today circled; tap a month's name to open it in Calendar
 - **Calendar** tab: today's date, this month's grid with today circled, how many days are left in the month (and the year); page through months and tap any day to see how far it is from today
 
 ## Your data stays until you press Reset all

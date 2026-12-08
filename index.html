@@ -14,7 +14,7 @@
 <script>window.__bip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__bip=e;dispatchEvent(new Event('bip-ready'))});</script>
 <title>My To-Do List</title>
 <link rel="artifact-thumbnail" href="thumb.png">
-<meta name="claude:search" content="A colourful personal to-do list app with Today, This week and This month buckets, in soft yellow, green, red and brown. You add tasks, give each a colour, tick them off with a small confetti burst, edit, swipe or tap to delete, and filter by all, active or done; a ring shows progress. A bottom tab bar switches between Tasks, a Calendar view and Settings (install help and Reset all); the Calendar shows today, a month grid you can page through, and how many days are left in the month. Tasks stay saved until you press Reset all. Also known as a task list, checklist, planner or todo app.">
+<meta name="claude:search" content="A colourful personal to-do list app with Today, This week and This month buckets, in soft yellow, green, red and brown. You add tasks, give each a colour, tick them off with a small confetti burst, edit, swipe or tap to delete, and filter by all, active or done; a ring shows progress. A bottom tab bar switches between Tasks, a Calendar view, a Year view with all twelve months of 2026 and 2027, and Settings (install help and Reset all); the Calendar shows today, a month grid you can page through, and how many days are left in the month. Tasks stay saved until you press Reset all. Also known as a task list, checklist, planner or todo app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shantell+Sans:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
@@ -47,10 +47,11 @@ h1{font:800 clamp(26px,7.4vw,42px)/1.05 "Shantell Sans",system-ui,sans-serif;mar
 .ring circle{fill:none;stroke-width:9}
 .ring .tr{stroke:var(--pad)}.ring .pr{stroke:var(--g);stroke-linecap:round;transition:stroke-dashoffset .6s cubic-bezier(.3,1.4,.5,1)}
 .ring b{position:absolute;inset:0;display:grid;place-items:center;font:800 18px "Shantell Sans",sans-serif;color:var(--gd)}
+#tabYear[aria-current=page]{background:var(--r);color:#fff}
 .tabs{position:fixed;z-index:5;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:10px;
   padding:8px max(env(safe-area-inset-right),12px) max(env(safe-area-inset-bottom),8px) max(env(safe-area-inset-left),12px);
   background:var(--pad);border-top:2px solid var(--edge);box-shadow:0 -10px 30px -18px rgba(80,50,20,.4)}
-.tabs a{flex:1;max-width:200px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 8px;min-height:58px;border-radius:18px;color:var(--soft);text-decoration:none;font-weight:700;font-size:14px;transition:background .2s,color .2s}
+.tabs a{flex:1;max-width:170px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;min-height:58px;border-radius:18px;color:var(--soft);text-decoration:none;font-weight:700;font-size:13.5px;transition:background .2s,color .2s}
 .tabs svg{width:26px;height:26px;transition:transform .2s}
 .tabs a[aria-current=page] svg{transform:translateY(-1px) scale(1.08)}
 #tabTasks[aria-current=page]{background:var(--g);color:#22301f}
@@ -117,6 +118,24 @@ li input[type=text]{flex:1;min-height:44px;padding:6px 10px;background:var(--pad
 .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 16px 12px;color:var(--soft);font-size:15px;flex-wrap:wrap}
 .foot button{padding:0 12px;color:var(--rd);font-weight:700;font-size:15px}
 .foot button:disabled{opacity:.35;cursor:default}
+.yr{padding:14px 12px 20px}
+.yhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 4px 6px;flex-wrap:wrap}
+.yhead h2{margin:0;font:800 28px/1.1 "Shantell Sans",sans-serif}
+.ysw{display:flex;gap:4px;background:var(--b2);padding:4px;border-radius:99px}
+.ysw button{padding:0 18px;border-radius:99px;font-weight:700;color:var(--bd)}
+.ysw button[aria-pressed=true]{background:var(--r);color:#fff}
+.ysum{margin:0 4px 12px;color:var(--soft);font-size:15px}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.mon{border-radius:16px;padding:8px 8px 10px;background:var(--c2)}
+.mon.cur{box-shadow:0 0 0 3px var(--r)}
+.mon button.mt{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:36px;padding:0 4px;font:800 16px "Shantell Sans",sans-serif;text-align:left}
+.mon button.mt span{font:400 12px "Atkinson Hyperlegible",sans-serif;color:var(--soft)}
+.mg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));text-align:center;font-size:12px;line-height:1}
+.mg span{padding:5px 0;border-radius:99px}
+.mg .h{color:var(--bd);font-weight:700;font-size:10.5px}
+.mg .we{color:var(--rd)}
+.mg .past{color:var(--soft);opacity:.6}
+.mg .now{background:var(--r);color:#fff;font-weight:700;opacity:1}
 .set{padding:14px 14px 20px}
 .set>h2{margin:0 4px 10px;font:800 28px/1.1 "Shantell Sans",sans-serif}
 .card{border-radius:18px;padding:16px;margin-bottom:10px}
@@ -242,6 +261,14 @@ summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:
     <p class="pick" id="pick" aria-live="polite">Tap any day to see how far it is from today.</p>
     <p class="year" id="cYear"></p>
   </section>
+  <section id="yearView" class="yr" hidden aria-label="Year calendar">
+    <div class="yhead">
+      <h2 id="yTitle">2026</h2>
+      <div class="ysw" role="group" aria-label="Year"><button type="button" data-y="2026" aria-pressed="true">2026</button><button type="button" data-y="2027" aria-pressed="false">2027</button></div>
+    </div>
+    <p class="ysum" id="ySum"></p>
+    <div class="months" id="months"></div>
+  </section>
   <section id="setView" class="set" hidden aria-label="Settings">
     <h2>Settings</h2>
     <div class="card g">
@@ -274,6 +301,7 @@ summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:
         <li>Tap a task to edit it. Tap its dot to change its colour.</li>
         <li>Tap <b>×</b> or swipe left to delete one task. Undo appears for a few seconds.</li>
         <li><b>Calendar</b> shows today and the days left. Tap a day to see how far away it is.</li>
+        <li><b>Year</b> shows all 12 months of 2026 or 2027. Tap a month's name to open it in Calendar.</li>
       </ul>
     </div>
   </section>
@@ -281,6 +309,7 @@ summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:
 <nav class="tabs" aria-label="Views">
   <a href="#tasks" id="tabTasks" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9l1.5 1.5L12 8M8 15l1.5 1.5L12 14M14.5 9.5H17M14.5 15.5H17"/></svg>Tasks</a>
   <a href="#calendar" id="tabCal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15.5" r="1.6" fill="currentColor"/></svg>Calendar</a>
+  <a href="#year" id="tabYear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>Year</a>
   <a href="#settings" id="tabSet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</a>
 </nav>
 <div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgT">
@@ -670,14 +699,52 @@ $('cGrid').addEventListener('click', e => {
   renderGrid();
 });
 
+let year = Math.min(2027, Math.max(2026, new Date().getFullYear())), pendingMonth = null;
+function renderYear() {
+  const now = midnight(new Date()), cols = ['c-yellow', 'c-green', 'c-red', 'c-brown'];
+  $('yTitle').textContent = year;
+  document.querySelectorAll('.ysw button').forEach(b => b.setAttribute('aria-pressed', +b.dataset.y === year));
+  const days = (new Date(year + 1, 0, 1) - new Date(year, 0, 1)) / 864e5;
+  if (year === now.getFullYear()) {
+    const left = Math.round((new Date(year, 11, 31) - now) / 864e5);
+    $('ySum').textContent = `${days} days · today is day ${days - left} · ${left} ${left === 1 ? 'day' : 'days'} left`;
+  } else if (year > now.getFullYear()) {
+    const until = Math.round((new Date(year, 0, 1) - now) / 864e5);
+    $('ySum').textContent = `${days} days · starts in ${until} ${until === 1 ? 'day' : 'days'}`;
+  } else $('ySum').textContent = `${days} days`;
+  let html = '';
+  for (let m = 0; m < 12; m++) {
+    const dim = new Date(year, m + 1, 0).getDate(), first = (new Date(year, m, 1).getDay() + 6) % 7;
+    const cur = year === now.getFullYear() && m === now.getMonth();
+    let cells = ['M','T','W','T','F','S','S'].map(h => `<span class="h">${h}</span>`).join('');
+    cells += '<span></span>'.repeat(first);
+    for (let n = 1; n <= dim; n++) {
+      const d = new Date(year, m, n), wd = d.getDay();
+      const cls = +d === +now ? 'now' : d < now ? 'past' : (wd === 0 || wd === 6) ? 'we' : '';
+      cells += `<span class="${cls}"${+d === +now ? ' aria-current="date"' : ''}>${n}</span>`;
+    }
+    html += `<div class="mon ${cols[m % 4]}${cur ? ' cur' : ''}"><button type="button" class="mt" data-m="${m}" aria-label="Open ${MONTHS[m]} ${year}">${MONTHS[m]}<span>${dim} days</span></button><div class="mg">${cells}</div></div>`;
+  }
+  $('months').innerHTML = html;
+}
+document.querySelector('.ysw').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  year = +b.dataset.y; renderYear();
+});
+$('months').addEventListener('click', e => {
+  const b = e.target.closest('.mt'); if (!b) return;
+  pendingMonth = new Date(year, +b.dataset.m, 1); location.hash = '#calendar';
+});
+
 function route() {
-  const v = location.hash === '#calendar' ? 'cal' : location.hash === '#settings' ? 'set' : 'tasks';
-  $('tasksView').hidden = v !== 'tasks'; $('calView').hidden = v !== 'cal'; $('setView').hidden = v !== 'set';
-  for (const [id, k] of [['tabTasks', 'tasks'], ['tabCal', 'cal'], ['tabSet', 'set']]) {
+  const v = location.hash === '#calendar' ? 'cal' : location.hash === '#settings' ? 'set' : location.hash === '#year' ? 'year' : 'tasks';
+  $('tasksView').hidden = v !== 'tasks'; $('calView').hidden = v !== 'cal'; $('setView').hidden = v !== 'set'; $('yearView').hidden = v !== 'year';
+  for (const [id, k] of [['tabTasks', 'tasks'], ['tabCal', 'cal'], ['tabYear', 'year'], ['tabSet', 'set']]) {
     if (k === v) $(id).setAttribute('aria-current', 'page'); else $(id).removeAttribute('aria-current');
   }
   if (v !== 'tasks') $('toast').classList.remove('show');
-  if (v === 'cal') renderCal();
+  if (v === 'cal') { renderCal(); if (pendingMonth) { view = pendingMonth; pendingMonth = null; renderGrid(); } }
+  if (v === 'year') renderYear();
   if (v === 'set') renderSet();
   scrollTo(0, 0);
 }
