@@ -13,7 +13,15 @@ A simple personal to-do list app that works well on a phone.
 - A bottom tab bar, like a phone app, switches between **Tasks** and **Calendar**
 - **Calendar** tab: today's date, this month's grid with today circled, how many days are left in the month (and the year); page through months and tap any day to see how far it is from today
 
-Tasks are saved in your browser's `localStorage`, so they stay after you close the page. They live on that one device and browser only.
+## Your data stays until you press Reset all
+
+Tasks are kept in three places, and the newest copy wins:
+
+1. `localStorage`, read first so the list shows at once.
+2. IndexedDB, the browser's on-device database. The app asks the browser for persistent storage so the phone does not clean it up. Tasks survive closing the app and restarting the phone.
+3. When opened as a Claude artifact, a private copy in your Claude account (one record per task), so it also survives clearing the browser.
+
+Only deleting a task or pressing **Reset all** (it asks first) removes data. Uninstalling the app or clearing the browser's site data also removes the on-device copy.
 
 ## Install it as a phone app
 
