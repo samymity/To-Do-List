@@ -11,6 +11,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
+<script>try{if(localStorage.getItem('todo.pin'))document.documentElement.classList.add('locked')}catch{}</script>
 <script>window.__bip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__bip=e;dispatchEvent(new Event('bip-ready'))});</script>
 <title>My To-Do List</title>
 <link rel="artifact-thumbnail" href="thumb.png">
@@ -188,6 +189,28 @@ summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:
 .dlg .row button{padding:0 18px;font-weight:700}
 .dlg .no{background:var(--bg)}
 .dlg .yes{background:var(--rd);color:#fff}
+.locked .app,.locked .tabs,.locked .toast{visibility:hidden}
+.lock{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:max(env(safe-area-inset-top),20px) 20px max(env(safe-area-inset-bottom),20px);background:var(--bg);
+  background-image:radial-gradient(circle at 10% 8%,var(--y2) 0 20%,transparent 21%),radial-gradient(circle at 92% 90%,var(--g2) 0 18%,transparent 19%)}
+.lock[hidden]{display:none}
+.lock img{width:64px;height:64px;border-radius:16px}
+.lock h2{margin:4px 0 0;font:800 28px/1.15 "Shantell Sans",sans-serif;text-align:center}
+.lock .lmsg{margin:0;min-height:24px;color:var(--soft);text-align:center}
+.lock .lmsg.bad{color:var(--rd);font-weight:700}
+.pdots{display:flex;gap:16px;margin:8px 0 14px}
+.pdots i{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--bd);transition:background .15s}
+.pdots i.on{background:var(--bd)}
+.pdots.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-10px)}40%,80%{transform:translateX(10px)}}
+.keys{display:grid;grid-template-columns:repeat(3,76px);gap:14px}
+.keys button{width:76px;height:76px;border-radius:50%;background:var(--pad);color:var(--ink);font:800 30px "Shantell Sans",sans-serif;box-shadow:0 2px 0 var(--edge)}
+.keys button:active{background:var(--y)}
+.keys .kx{background:none;box-shadow:none;font-size:15px;font-family:inherit;font-weight:700;color:var(--soft)}
+.keys button:disabled{opacity:.4}
+.lock .lalt{background:none;color:var(--soft);font-weight:700;font-size:15px;text-decoration:underline;margin-top:6px}
+.lock .lerase{background:var(--rd);color:#fff;font-weight:700;padding:0 20px;border-radius:99px}
+.lockrow{display:flex;gap:8px;flex-wrap:wrap}.lockrow button{flex:1}
+.lockrow .ib{margin:4px 0 10px}
 .cal{padding:14px 16px 20px}
 .today{display:flex;align-items:center;gap:16px;padding:16px;border-radius:18px;background:var(--r2)}
 .big{font:800 clamp(60px,20vw,96px)/.9 "Shantell Sans",sans-serif;color:var(--rd)}
@@ -342,6 +365,16 @@ body.lock{overflow:hidden}
         <li>Tap <b>Share</b> (the square with an arrow).</li>
         <li>Tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol></details>
     </div>
+    <div class="card g">
+      <h3>App lock 🔒</h3>
+      <p id="lockState">Add a 4-digit PIN so only you can open your list.</p>
+      <div class="lockrow">
+        <button type="button" class="ib" id="pinSet">Set a PIN</button>
+        <button type="button" class="ib" id="pinNow" hidden>Lock now</button>
+      </div>
+      <button type="button" class="reset" id="pinOff" hidden>Turn off lock</button>
+      <p class="hint" id="lockHint" hidden>The app asks for the PIN every time you open it, and again if you leave it for more than 30 seconds.</p>
+    </div>
     <div class="card b">
       <h3>Your data</h3>
       <p id="storeMsg"><b>Saved on this device</b>Your tasks stay until you press Reset all.</p>
@@ -411,6 +444,20 @@ body.lock{overflow:hidden}
       <button type="button" id="eAdd" class="ib">Add event</button>
     </div>
   </div>
+</div>
+<div class="lock" id="lock" hidden role="dialog" aria-modal="true" aria-labelledby="lockT">
+  <img src="icon-192.png" alt="">
+  <h2 id="lockT">Enter your PIN</h2>
+  <p class="lmsg" id="lockMsg" aria-live="polite"></p>
+  <div class="pdots" id="pdots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="keys" id="keys">
+    <button type="button" data-k="1">1</button><button type="button" data-k="2">2</button><button type="button" data-k="3">3</button>
+    <button type="button" data-k="4">4</button><button type="button" data-k="5">5</button><button type="button" data-k="6">6</button>
+    <button type="button" data-k="7">7</button><button type="button" data-k="8">8</button><button type="button" data-k="9">9</button>
+    <button type="button" class="kx" id="kCancel">Cancel</button><button type="button" data-k="0">0</button><button type="button" class="kx" data-k="del" aria-label="Delete digit">⌫</button>
+  </div>
+  <button type="button" class="lalt" id="kForgot">Forgot PIN?</button>
+  <button type="button" class="lerase" id="kErase" hidden>Erase everything and unlock</button>
 </div>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button type="button" id="undo">Undo</button></div>
 
@@ -566,6 +613,7 @@ function resetAll() {
   try { localStorage.removeItem(KEY); localStorage.removeItem('todo.color'); localStorage.removeItem('todo.savedAt'); localStorage.removeItem('todo.bucket'); } catch {}
   events = {};
   try { localStorage.removeItem(EKEY); localStorage.removeItem('todo.eventsAt'); } catch {}
+  try { localStorage.removeItem('todo.pin'); } catch {}
   IDB.clear();
   saveLocal(); push(); saveEvents(); render();
   $('toast').classList.remove('show');
@@ -1063,6 +1111,82 @@ $('dlgNo').addEventListener('click', () => { dlg.hidden = true; $('resetAll').fo
 $('dlgYes').addEventListener('click', () => { dlg.hidden = true; resetAll(); renderSet(); toast('Everything has been reset', false); });
 dlg.addEventListener('click', e => { if (e.target === dlg) dlg.hidden = true; });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !dlg.hidden) dlg.hidden = true; });
+
+/* ---- App lock: a 4-digit PIN, stored only as a salted SHA-256 hash on this device ---- */
+const PKEY = 'todo.pin', AWAY_MS = 30000;
+const lockEl = $('lock'), dotsEl = $('pdots'), lmsg = $('lockMsg');
+let pinMode = 'unlock', entry = '', firstPin = '', fails = 0, waitUntil = 0, hiddenAt = 0;
+const pinSaved = () => { try { return JSON.parse(localStorage.getItem(PKEY) || 'null'); } catch { return null; } };
+async function hashPin(pin, salt) {
+  const data = new TextEncoder().encode(salt + ':' + pin);
+  if (crypto.subtle) { const buf = await crypto.subtle.digest('SHA-256', data); return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join(''); }
+  let h = 5381; for (const b of data) h = (h * 33 ^ b) >>> 0; return 'x' + h.toString(16);
+}
+const showDots = () => [...dotsEl.children].forEach((d, i) => d.classList.toggle('on', i < entry.length));
+function say(t, bad) { lmsg.textContent = t; lmsg.classList.toggle('bad', !!bad); }
+function openLock(mode) {
+  pinMode = mode; entry = ''; firstPin = ''; showDots();
+  $('lockT').textContent = { unlock: 'Enter your PIN', set: 'Choose a 4-digit PIN', change: 'Enter your current PIN', off: 'Enter your PIN to turn off the lock' }[mode];
+  say(mode === 'unlock' ? 'Hello Samy 👋' : '');
+  $('kCancel').style.visibility = mode === 'unlock' ? 'hidden' : 'visible';
+  $('kForgot').hidden = mode === 'set'; $('kErase').hidden = true;
+  lockEl.hidden = false; document.documentElement.classList.add('locked');
+}
+function closeLock() {
+  lockEl.hidden = true; document.documentElement.classList.remove('locked'); entry = ''; renderLock();
+}
+function wrong() {
+  entry = ''; showDots(); fails++;
+  dotsEl.classList.remove('shake'); void dotsEl.offsetWidth; dotsEl.classList.add('shake');
+  if (fails >= 5) { waitUntil = Date.now() + 30000; fails = 0; say('Too many tries. Wait 30 seconds.', true); setTimeout(() => { if (Date.now() >= waitUntil) say(''); }, 30100); }
+  else say('Wrong PIN. Try again.', true);
+}
+async function pinDone() {
+  const pin = entry;
+  if (pinMode === 'set') {
+    if (!firstPin) { firstPin = pin; entry = ''; showDots(); $('lockT').textContent = 'Type the same PIN again'; say(''); return; }
+    if (pin !== firstPin) { firstPin = ''; entry = ''; showDots(); $('lockT').textContent = 'Choose a 4-digit PIN'; say('The two PINs didn’t match. Start again.', true); return; }
+    const salt = uid(); try { localStorage.setItem(PKEY, JSON.stringify({ salt, hash: await hashPin(pin, salt) })); } catch {}
+    closeLock(); toast('PIN set. The app is now locked when you open it.', false); return;
+  }
+  const s = pinSaved();
+  if (!s || (await hashPin(pin, s.salt)) !== s.hash) { wrong(); return; }
+  fails = 0;
+  if (pinMode === 'change') { pinMode = 'set'; entry = ''; showDots(); $('lockT').textContent = 'Choose a new 4-digit PIN'; say(''); $('kForgot').hidden = true; return; }
+  if (pinMode === 'off') { try { localStorage.removeItem(PKEY); } catch {} closeLock(); toast('Lock turned off', false); return; }
+  closeLock();
+}
+function press(k) {
+  if (Date.now() < waitUntil) { say('Too many tries. Wait ' + Math.ceil((waitUntil - Date.now()) / 1000) + ' seconds.', true); return; }
+  if (k === 'del') { entry = entry.slice(0, -1); showDots(); return; }
+  if (entry.length >= 4) return;
+  entry += k; showDots(); if (lmsg.classList.contains('bad')) say('');
+  if (entry.length === 4) setTimeout(pinDone, 120);
+}
+$('keys').addEventListener('click', e => { const b = e.target.closest('button[data-k]'); if (b) press(b.dataset.k); });
+document.addEventListener('keydown', e => {
+  if (lockEl.hidden) return;
+  if (/^[0-9]$/.test(e.key)) { press(e.key); e.preventDefault(); }
+  else if (e.key === 'Backspace') { press('del'); e.preventDefault(); }
+});
+$('kCancel').addEventListener('click', () => { if (pinMode !== 'unlock') closeLock(); });
+$('kForgot').addEventListener('click', () => { $('kForgot').hidden = true; $('kErase').hidden = false; say('There’s no way to recover the PIN. You can erase all tasks and events and start fresh without a lock.', true); });
+$('kErase').addEventListener('click', () => { resetAll(); closeLock(); renderSet(); toast('Everything erased. The lock is off.', false); });
+function renderLock() {
+  const on = !!pinSaved();
+  $('lockState').textContent = on ? 'On. Your list asks for your PIN when you open it.' : 'Add a 4-digit PIN so only you can open your list.';
+  $('pinSet').textContent = on ? 'Change PIN' : 'Set a PIN';
+  $('pinNow').hidden = !on; $('pinOff').hidden = !on; $('lockHint').hidden = !on;
+}
+$('pinSet').addEventListener('click', () => openLock(pinSaved() ? 'change' : 'set'));
+$('pinOff').addEventListener('click', () => openLock('off'));
+$('pinNow').addEventListener('click', () => openLock('unlock'));
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) hiddenAt = Date.now();
+  else if (pinSaved() && lockEl.hidden && hiddenAt && Date.now() - hiddenAt > AWAY_MS) openLock('unlock');
+});
+renderLock();
+if (pinSaved()) openLock('unlock'); else document.documentElement.classList.remove('locked');
 
 render();
 route();

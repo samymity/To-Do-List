@@ -1,5 +1,5 @@
 // Keeps the app working offline: serve cached files first, refresh them in the background.
-const CACHE = 'todo-v12';
+const CACHE = 'todo-v13';
 const FILES = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

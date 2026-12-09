@@ -15,6 +15,7 @@ A simple personal to-do list app that works well on a phone.
 - **Year** tab: all 12 months of 2026 or 2027 with today circled; tap a month's name to open it in Calendar
 - **Day events**: tap any day in the Year or Calendar view to open that day full screen. Write events or notes for it, pick a colour, and delete them (with **Undo**). Days with events show in their colour on the Year and Calendar views, so you can see your whole year at a glance. **Back** returns to where you were
 - **Calendar** tab: today's date, this month's grid with today circled, how many days are left in the month (and the year); page through months and tap any day to see how far it is from today
+- **App lock**: in Settings, set a 4-digit PIN. The app then asks for it every time it opens, and again after 30 seconds away. You can change the PIN, lock now or turn the lock off (both need the current PIN). 5 wrong tries wait 30 seconds. **Forgot PIN?** can only erase everything and unlock. The PIN is kept on the phone as a salted hash, never as plain digits
 - **Settings** tab: opens with a **Hello Samy 👋** greeting, then install help, your data (with **Reset all**) and tips on how to use the app
 
 ## Your data stays until you press Reset all
@@ -25,7 +26,7 @@ Tasks and day events are kept in three places, and the newest copy wins:
 2. IndexedDB, the browser's on-device database. The app asks the browser for persistent storage so the phone does not clean it up. Tasks survive closing the app and restarting the phone.
 3. When opened as a Claude artifact, a private copy in your Claude account (one record per task), so it also survives clearing the browser.
 
-Only deleting a task or pressing **Reset all** (it asks first) removes data. Uninstalling the app or clearing the browser's site data also removes the on-device copy.
+Only deleting a task, pressing **Reset all** (which also removes the PIN) (it asks first) removes data. Uninstalling the app or clearing the browser's site data also removes the on-device copy.
 
 ## Install it as a phone app
 
@@ -41,5 +42,6 @@ It then opens full screen from its own icon, like any other app. No build step: 
 
 Newest first. One line per change.
 
+- 2026-12-09: Added App lock: a 4-digit PIN screen so only you can open the list.
 - 2026-12-08: Tap any day in the Year or Calendar view to add events for that day; days with events turn colourful.
 - 2026-12-08: Added a "Hello Samy 👋" greeting at the top of the Settings page.
