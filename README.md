@@ -14,6 +14,7 @@ A simple personal to-do list app that works well on a phone.
 - A bottom tab bar, like a phone app, switches between **Tasks** and **Calendar**
 - **Year** tab: all 12 months of 2026 or 2027 with today circled; tap a month's name to open it in Calendar
 - **Calendar** tab: today's date, this month's grid with today circled, how many days are left in the month (and the year); page through months and tap any day to see how far it is from today
+- **Settings** tab: opens with a **Hello Samy 👋** greeting, then install help, your data (with **Reset all**) and tips on how to use the app
 
 ## Your data stays until you press Reset all
 
@@ -29,8 +30,14 @@ Only deleting a task or pressing **Reset all** (it asks first) removes data. Uni
 
 The app is a small installable web app (PWA): `manifest.webmanifest` gives it a name and icon, and `sw.js` keeps it working offline.
 
-1. Host the repo with GitHub Pages (Settings, Pages, deploy from the `main` branch).
+1. Host the repo with GitHub Pages (Settings, Pages, deploy from the `claude/project-thread-vnsjm1` branch, the repo's only branch).
 2. Open the Pages link on your phone.
 3. Android (Chrome): menu, then **Install app** or **Add to Home screen**. iPhone (Safari): Share, then **Add to Home Screen**.
 
 It then opens full screen from its own icon, like any other app. No build step: you can also just open `index.html` in a browser.
+
+## Updates
+
+Newest first. One line per change.
+
+- 2026-12-08: Added a "Hello Samy 👋" greeting at the top of the Settings page.
