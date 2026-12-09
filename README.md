@@ -13,12 +13,13 @@ A simple personal to-do list app that works well on a phone.
 - Filter by **All**, **Active** or **Done**, and **Clear done** in one tap
 - A bottom tab bar, like a phone app, switches between **Tasks** and **Calendar**
 - **Year** tab: all 12 months of 2026 or 2027 with today circled; tap a month's name to open it in Calendar
+- **Day events**: tap any day in the Year or Calendar view to open that day full screen. Write events or notes for it, pick a colour, and delete them (with **Undo**). Days with events show in their colour on the Year and Calendar views, so you can see your whole year at a glance. **Back** returns to where you were
 - **Calendar** tab: today's date, this month's grid with today circled, how many days are left in the month (and the year); page through months and tap any day to see how far it is from today
 - **Settings** tab: opens with a **Hello Samy 👋** greeting, then install help, your data (with **Reset all**) and tips on how to use the app
 
 ## Your data stays until you press Reset all
 
-Tasks are kept in three places, and the newest copy wins:
+Tasks and day events are kept in three places, and the newest copy wins:
 
 1. `localStorage`, read first so the list shows at once.
 2. IndexedDB, the browser's on-device database. The app asks the browser for persistent storage so the phone does not clean it up. Tasks survive closing the app and restarting the phone.
@@ -40,4 +41,5 @@ It then opens full screen from its own icon, like any other app. No build step: 
 
 Newest first. One line per change.
 
+- 2026-12-08: Tap any day in the Year or Calendar view to add events for that day; days with events turn colourful.
 - 2026-12-08: Added a "Hello Samy 👋" greeting at the top of the Settings page.

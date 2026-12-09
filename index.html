@@ -154,6 +154,11 @@ li input[type=text]{flex:1;min-height:44px;padding:6px 10px;background:var(--pad
 .mg .we{color:var(--rd)}
 .mg .past{color:var(--soft);opacity:.6}
 .mg .now{background:var(--r);color:#fff;font-weight:700;opacity:1}
+.mg button{min-height:0;min-width:0;padding:5px 0;border-radius:99px;font-size:12px;line-height:1}
+.mg button:active{transform:scale(.88)}
+.mg .ev,.grid .ev{background:var(--c);color:#2e2419;font-weight:700;opacity:1}
+.mg .ev.now,.grid .ev.now{box-shadow:0 0 0 2px var(--r)}
+.ydays{margin:0 4px 12px;color:var(--soft);font-size:14px}
 .set{padding:14px 14px 20px}
 .set>.hello{margin:0 4px 4px;font:700 20px/1.2 "Shantell Sans",sans-serif}
 .set>h2{margin:0 4px 10px;font:800 28px/1.1 "Shantell Sans",sans-serif}
@@ -237,6 +242,10 @@ body.lock{overflow:hidden}
 .dnotes .note1{background:var(--pad);padding:10px 6px 10px 14px;border-radius:14px}
 .dnotes .note1 p{font-size:16.5px}
 .nonote{margin:0;color:var(--soft)}
+#day h2{margin:4px 0 2px;font:800 clamp(24px,7vw,32px)/1.2 "Shantell Sans",sans-serif}
+#day .note1{border-left:6px solid var(--c)}
+#eNew{display:block;width:100%;min-height:120px;font:inherit;font-size:17px;color:var(--ink);background:var(--pad);border:2px solid var(--edge);border-radius:16px;padding:12px 14px;resize:vertical;margin-top:8px}
+.erow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-top:10px}
 #dNew{display:block;width:100%;min-height:150px;font:inherit;font-size:17px;color:var(--ink);background:var(--pad);border:2px solid var(--edge);border-radius:16px;padding:12px 14px;resize:vertical}
 #dNew:focus{outline:none;border-color:var(--g)}
 .toast{position:fixed;z-index:9;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translate(-50%,40px);opacity:0;pointer-events:none;transition:transform .25s,opacity .25s;
@@ -305,7 +314,7 @@ body.lock{overflow:hidden}
       <button type="button" id="nextM" aria-label="Next month">›</button>
     </div>
     <div class="grid" id="cGrid"></div>
-    <p class="pick" id="pick" aria-live="polite">Tap any day to see how far it is from today.</p>
+    <p class="pick" id="pick" aria-live="polite">Tap any day to see how far it is from today and add events.</p>
     <p class="year" id="cYear"></p>
   </section>
   <section id="yearView" class="yr" hidden aria-label="Year calendar">
@@ -314,6 +323,7 @@ body.lock{overflow:hidden}
       <div class="ysw" role="group" aria-label="Year"><button type="button" data-y="2026" aria-pressed="true">2026</button><button type="button" data-y="2027" aria-pressed="false">2027</button></div>
     </div>
     <p class="ysum" id="ySum"></p>
+    <p class="ydays">Tap any day to add an event. Days with events turn colourful.</p>
     <div class="months" id="months"></div>
   </section>
   <section id="setView" class="set" hidden aria-label="Settings">
@@ -386,6 +396,22 @@ body.lock{overflow:hidden}
     <button type="button" id="dAdd" class="ib">Add comment</button>
   </div>
 </div>
+<div class="detail" id="day" hidden role="dialog" aria-modal="true" aria-labelledby="eTitle">
+  <div class="dbar">
+    <button type="button" id="eBack" class="dback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Back</button>
+  </div>
+  <div class="dwrap">
+    <h2 id="eTitle"></h2>
+    <p class="dwhen" id="eWhen"></p>
+    <h3>Events <span id="eCount"></span></h3>
+    <div id="eList" class="dnotes"></div>
+    <textarea id="eNew" rows="5" maxlength="1000" placeholder="Write an event or note for this day…" aria-label="New event"></textarea>
+    <div class="erow">
+      <div class="dcols" id="eCols" role="group" aria-label="Event colour"><button type="button" class="dot c-yellow" data-c="yellow" aria-label="Yellow"><i></i></button><button type="button" class="dot c-green" data-c="green" aria-label="Green"><i></i></button><button type="button" class="dot c-red" data-c="red" aria-label="Red"><i></i></button><button type="button" class="dot c-brown" data-c="brown" aria-label="Brown"><i></i></button></div>
+      <button type="button" id="eAdd" class="ib">Add event</button>
+    </div>
+  </div>
+</div>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button type="button" id="undo">Undo</button></div>
 
 <script>
@@ -409,6 +435,18 @@ const clean = t => ({ id: t.id, text: t.text, done: !!t.done, color: COLORS.incl
 const lsGet = k => { try { return localStorage.getItem(k); } catch { return null; } };
 const load = () => { try { const d = JSON.parse(lsGet(KEY)); return Array.isArray(d) ? d.filter(valid).map(clean) : []; } catch { return []; } };
 let items = load(), savedAt = +lsGet('todo.savedAt') || 0;
+
+/* Day events: { "2026-12-25": [{ id, text, color, at }] }. Saved in the same three places as tasks. */
+const EKEY = 'todo.events.v1';
+const cleanEvents = o => {
+  const out = {};
+  if (o && typeof o === 'object') for (const k in o) if (/^\d{4}-\d{2}-\d{2}$/.test(k) && Array.isArray(o[k])) {
+    const l = o[k].filter(x => x && typeof x.text === 'string' && x.text.trim()).map(x => ({ id: String(x.id || Math.random().toString(36).slice(2, 9)), text: x.text.slice(0, 1000), color: COLORS.includes(x.color) ? x.color : 'yellow', at: +x.at || Date.now() }));
+    if (l.length) out[k] = l;
+  }
+  return out;
+};
+let events = (() => { try { return cleanEvents(JSON.parse(lsGet(EKEY))); } catch { return {}; } })(), eventsAt = +lsGet('todo.eventsAt') || 0;
 
 const IDB = {
   db: null,
@@ -440,6 +478,31 @@ function push() {
   }
 }
 const save = () => { saveLocal(); push(); };
+let evSynced = '';
+function saveEvents() {
+  eventsAt = Date.now();
+  try { localStorage.setItem(EKEY, JSON.stringify(events)); localStorage.setItem('todo.eventsAt', eventsAt); } catch {}
+  IDB.put('events', { events, eventsAt });
+  pushEvents();
+}
+function pushEvents() {
+  if (!cloud) return;
+  const j = JSON.stringify(events);
+  if (j === evSynced) return;
+  evSynced = j; busy++;
+  Promise.resolve(cloud.doc('__events').set({ id: '__events', kind: 'events', days: events, savedAt: eventsAt })).catch(() => { evSynced = ''; }).finally(() => { busy--; quietUntil = Date.now() + 1500; });
+}
+function takeRemoteEvents(snap) {
+  const d = snap.docs.map(x => x.data()).find(x => x && x.id === '__events');
+  if (!d) return false;
+  if ((+d.savedAt || 0) > eventsAt) {
+    events = cleanEvents(d.days); eventsAt = +d.savedAt;
+    try { localStorage.setItem(EKEY, JSON.stringify(events)); localStorage.setItem('todo.eventsAt', eventsAt); } catch {}
+    IDB.put('events', { events, eventsAt });
+    evSynced = JSON.stringify(events); refreshEvents();
+  } else evSynced = JSON.stringify(cleanEvents(d.days));
+  return true;
+}
 
 function storeStatus(syncing) {
   const m = $('storeMsg');
@@ -455,6 +518,12 @@ async function startStorage() {
   const legacy = lsGet(KEY) !== null && lsGet('todo.savedAt') === null;
   if (!legacy && st && Array.isArray(st.items) && (+st.savedAt || 0) > savedAt) { items = st.items.filter(valid).map(clean); savedAt = +st.savedAt; saveLocal(); render(); }
   else saveLocal();
+  const es = await IDB.get('events');
+  if (es && (+es.eventsAt || 0) > eventsAt) {
+    events = cleanEvents(es.events); eventsAt = +es.eventsAt;
+    try { localStorage.setItem(EKEY, JSON.stringify(events)); localStorage.setItem('todo.eventsAt', eventsAt); } catch {}
+    refreshEvents();
+  } else IDB.put('events', { events, eventsAt });
   storeStatus(!!window.claude?.use);
   startCloud();
 }
@@ -473,6 +542,7 @@ async function startCloud() {
       clearTimeout(giveUp);
       if (!cloud) {
         cloud = col;
+        if (!takeRemoteEvents(snap) && Object.keys(events).length) pushEvents();
         const remote = snap.docs.map(d => d.data()).filter(valid);
         if (!remote.length) { push(); storeStatus(); return; }
         synced = new Map(remote.map(t => [t.id, JSON.stringify({ ...clean(t), order: t.order })]));
@@ -482,6 +552,7 @@ async function startCloud() {
         saveLocal(); if (localOnly.length) push(); render(); storeStatus(); return;
       }
       if (busy || Date.now() < quietUntil) return;
+      takeRemoteEvents(snap);
       const remote = snap.docs.map(d => d.data()).filter(valid).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
       synced = new Map(remote.map(t => [t.id, JSON.stringify({ ...clean(t), order: t.order })]));
       items = remote.map(clean); saveLocal();
@@ -493,8 +564,10 @@ async function startCloud() {
 function resetAll() {
   items = []; lastRemoved = null; editing = null; filter = 'all'; newColor = 'yellow'; bucket = 'day';
   try { localStorage.removeItem(KEY); localStorage.removeItem('todo.color'); localStorage.removeItem('todo.savedAt'); localStorage.removeItem('todo.bucket'); } catch {}
+  events = {};
+  try { localStorage.removeItem(EKEY); localStorage.removeItem('todo.eventsAt'); } catch {}
   IDB.clear();
-  saveLocal(); push(); render();
+  saveLocal(); push(); saveEvents(); render();
   $('toast').classList.remove('show');
 }
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -714,6 +787,11 @@ $('clearDone').addEventListener('click', () => {
 
 $('undo').addEventListener('click', () => {
   if (!lastRemoved) return;
+  if (lastRemoved.event) {
+    const { day, event } = lastRemoved;
+    events[day] = [...(events[day] || []), event].sort((a, b) => a.at - b.at);
+    lastRemoved = null; saveEvents(); refreshEvents(); $('toast').classList.remove('show'); return;
+  }
   lastRemoved.items.forEach((t, k) => items.splice(Math.min(lastRemoved.at[k], items.length), 0, t));
   lastRemoved = null; save(); render();
   $('toast').classList.remove('show');
@@ -722,6 +800,7 @@ $('undo').addEventListener('click', () => {
 const MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
 const DAYS = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const midnight = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const ymd = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 let calKey = '', view = null, picked = null;
 
 function renderGrid() {
@@ -732,8 +811,9 @@ function renderGrid() {
   for (let i = 0; i < first; i++) cells.push('<span></span>');
   for (let n = 1; n <= dim; n++) {
     const d = new Date(y, m, n), wd = d.getDay();
-    const cls = [+d === +now ? 'now' : d < now ? 'past' : (wd === 0 || wd === 6) ? 'we' : '', picked && +d === +picked ? 'sel' : ''].join(' ').trim();
-    cells.push(`<button type="button" data-d="${n}" class="${cls}"${+d === +now ? ' aria-current="date"' : ''} aria-label="${DAYS[wd]} ${n} ${MONTHS[m]}">${n}</button>`);
+    const ev = events[ymd(d)];
+    const cls = [+d === +now ? 'now' : d < now ? 'past' : (wd === 0 || wd === 6) ? 'we' : '', picked && +d === +picked ? 'sel' : '', ev ? 'ev c-' + ev[0].color : ''].join(' ').trim();
+    cells.push(`<button type="button" data-d="${n}" class="${cls}"${+d === +now ? ' aria-current="date"' : ''} aria-label="${DAYS[wd]} ${n} ${MONTHS[m]}${ev ? ', ' + ev.length + (ev.length === 1 ? ' event' : ' events') : ''}">${n}</button>`);
   }
   $('cGrid').innerHTML = cells.join('');
 }
@@ -766,6 +846,7 @@ $('cGrid').addEventListener('click', e => {
   const label = `${DAYS[picked.getDay()]} ${picked.getDate()} ${MONTHS[picked.getMonth()]}`;
   $('pick').textContent = diff === 0 ? label + ' is today.' : diff > 0 ? `${label} is in ${diff} ${diff === 1 ? 'day' : 'days'}.` : `${label} was ${-diff} ${diff === -1 ? 'day' : 'days'} ago.`;
   renderGrid();
+  openDay(ymd(picked));
 });
 
 let year = Math.min(2027, Math.max(2026, new Date().getFullYear())), pendingMonth = null;
@@ -789,8 +870,9 @@ function renderYear() {
     cells += '<span></span>'.repeat(first);
     for (let n = 1; n <= dim; n++) {
       const d = new Date(year, m, n), wd = d.getDay();
-      const cls = +d === +now ? 'now' : d < now ? 'past' : (wd === 0 || wd === 6) ? 'we' : '';
-      cells += `<span class="${cls}"${+d === +now ? ' aria-current="date"' : ''}>${n}</span>`;
+      const ev = events[ymd(d)];
+      const cls = [+d === +now ? 'now' : d < now ? 'past' : (wd === 0 || wd === 6) ? 'we' : '', ev ? 'ev c-' + ev[0].color : ''].join(' ').trim();
+      cells += `<button type="button" data-ymd="${ymd(d)}" class="${cls}"${+d === +now ? ' aria-current="date"' : ''} aria-label="${DAYS[wd]} ${n} ${MONTHS[m]}${ev ? ', ' + ev.length + (ev.length === 1 ? ' event' : ' events') : ''}">${n}</button>`;
     }
     html += `<div class="mon ${cols[m % 4]}${cur ? ' cur' : ''}"><button type="button" class="mt" data-m="${m}" aria-label="Open ${MONTHS[m]} ${year}">${MONTHS[m]}<span>${dim} days</span></button><div class="mg">${cells}</div></div>`;
   }
@@ -801,6 +883,7 @@ document.querySelector('.ysw').addEventListener('click', e => {
   year = +b.dataset.y; renderYear();
 });
 $('months').addEventListener('click', e => {
+  const dd = e.target.closest('button[data-ymd]'); if (dd) return openDay(dd.dataset.ymd);
   const b = e.target.closest('.mt'); if (!b) return;
   pendingMonth = new Date(year, +b.dataset.m, 1); location.hash = '#calendar';
 });
@@ -861,8 +944,64 @@ $('dAdd').addEventListener('click', withTask(t => {
 $('dDel').addEventListener('click', () => { const id = detailId; closeTask(); setTimeout(() => remove(id), 60); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('detail').hidden && $('dlg').hidden) closeTask(); });
 
+/* Day page: events for one date, opened from the Year or Calendar view. */
+let dayKey = null, dayFrom = false, evColor = 'yellow';
+try { if (COLORS.includes(lsGet('todo.evColor'))) evColor = lsGet('todo.evColor'); } catch {}
+const fromYmd = k => { const [y, m, d] = k.split('-').map(Number); return new Date(y, m - 1, d); };
+function openDay(k) { dayFrom = true; location.hash = '#day-' + k; }
+function closeDay() { if (dayFrom) { dayFrom = false; history.back(); } else location.hash = '#year'; }
+function refreshEvents() {
+  if (!$('yearView').hidden) renderYear();
+  if (!$('calView').hidden && view) renderGrid();
+  if (dayKey) renderDay();
+}
+function renderDay() {
+  const d = fromYmd(dayKey), list = events[dayKey] || [];
+  $('day').className = 'detail c-' + (list[0]?.color || evColor);
+  $('eTitle').textContent = `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  const diff = Math.round((d - midnight(new Date())) / 864e5);
+  $('eWhen').textContent = diff === 0 ? 'Today' : diff === 1 ? 'Tomorrow' : diff === -1 ? 'Yesterday' : diff > 0 ? `In ${diff} days` : `${-diff} days ago`;
+  $('eCount').textContent = list.length ? '(' + list.length + ')' : '';
+  $('eList').replaceChildren(...(list.length ? list.map(x => {
+    const row = el('div', 'note1 c-' + x.color); row.dataset.eid = x.id;
+    const tx = el('p'); tx.textContent = x.text;
+    const tm = el('time'); tm.textContent = 'Added ' + fmtTime(x.at);
+    const dx = el('button', 'ndel', { type: 'button', 'aria-label': 'Delete event' }); dx.innerHTML = iconDel;
+    const wrap = el('div'); wrap.append(tx, tm); row.append(wrap, dx); return row;
+  }) : [Object.assign(el('p', 'nonote'), { textContent: 'No events yet. Write one below.' })]));
+  document.querySelectorAll('#eCols button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === evColor));
+}
+$('eBack').addEventListener('click', closeDay);
+$('eCols').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  evColor = b.dataset.c; try { localStorage.setItem('todo.evColor', evColor); } catch {}
+  renderDay();
+});
+$('eAdd').addEventListener('click', () => {
+  const v = $('eNew').value.trim(); if (!v || !dayKey) { $('eNew').focus(); return; }
+  events[dayKey] = [...(events[dayKey] || []), { id: uid(), text: v, color: evColor, at: Date.now() }];
+  $('eNew').value = ''; saveEvents(); refreshEvents();
+  toast('Event added', false);
+});
+$('eList').addEventListener('click', e => {
+  const x = e.target.closest('.ndel'); if (!x) return;
+  const id = x.closest('.note1').dataset.eid, gone = (events[dayKey] || []).find(n => n.id === id);
+  events[dayKey] = (events[dayKey] || []).filter(n => n.id !== id);
+  if (!events[dayKey].length) delete events[dayKey];
+  saveEvents(); refreshEvents();
+  if (gone) { lastRemoved = { event: gone, day: dayKey }; toast('Event deleted'); }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('day').hidden && $('dlg').hidden) closeDay(); });
+
 let lastView = null;
 function route() {
+  const dm = /^#day-(\d{4}-\d{2}-\d{2})$/.exec(location.hash);
+  if (dm) {
+    dayKey = dm[1]; $('day').hidden = false; document.body.classList.add('lock');
+    $('toast').classList.remove('show'); renderDay(); $('day').scrollTop = 0;
+    return;
+  }
+  if (dayKey) { dayKey = null; $('day').hidden = true; document.body.classList.remove('lock'); }
   const m = /^#task-([A-Za-z0-9]+)$/.exec(location.hash);
   if (m && items.some(t => t.id === m[1])) {
     detailId = m[1]; $('detail').hidden = false; document.body.classList.add('lock');
@@ -916,7 +1055,7 @@ $('instBtn').addEventListener('click', async () => {
   const d = $(ios ? 'iosHow' : 'andHow'); d.open = true; d.scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'center' });
 });
 
-window.addEventListener('storage', e => { if (e.key === KEY) { items = load(); render(); } });
+window.addEventListener('storage', e => { if (e.key === KEY) { items = load(); render(); } if (e.key === EKEY) { try { events = cleanEvents(JSON.parse(e.newValue)); } catch { events = {}; } refreshEvents(); } });
 
 const dlg = $('dlg');
 $('resetAll').addEventListener('click', () => { dlg.hidden = false; $('dlgNo').focus(); });
