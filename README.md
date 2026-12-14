@@ -4,6 +4,7 @@ A simple personal to-do list app that works well on a phone.
 
 ## What it does
 
+- **Notes** tab: write separate notes, each its own page with a title, text and colour. The tab lists them newest first (with search once you have a few); notes save as you type and can be deleted with Undo
 - Three buckets at the top of Tasks: **Today**, **Week** and **Month**, each with its count, time left and a progress bar. New tasks go into the bucket you're in; the small **→ Day / → Week / → Month** buttons on a card move it
 - Add a task (type it and press **Add** or Enter) and pick a colour: soft yellow, green, red or brown
 - Tick the box to mark a task done (with a small confetti burst); a ring at the top shows how much is done
@@ -47,6 +48,7 @@ It then opens full screen from its own icon, like any other app. No build step: 
 
 Newest first. One line per change.
 
+- 2026-12-14: Added a Notes tab: write separate notes, each on its own page, and see them all in a list.
 - 2026-12-11: Added live info from free APIs: weather, a quote of the day, and US holidays on the calendars.
 - 2026-12-09: Added App lock: a 4-digit PIN screen so only you can open the list.
 - 2026-12-08: Tap any day in the Year or Calendar view to add events for that day; days with events turn colourful.

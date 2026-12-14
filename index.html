@@ -15,7 +15,7 @@
 <script>window.__bip=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();window.__bip=e;dispatchEvent(new Event('bip-ready'))});</script>
 <title>My To-Do List</title>
 <link rel="artifact-thumbnail" href="thumb.png">
-<meta name="claude:search" content="A colourful personal to-do list app with Today, This week and This month buckets, in soft yellow, green, red and brown. You add tasks, give each a colour, add timestamped comments to a task, tick them off with a small confetti burst, edit, swipe or tap to delete, and filter by all, active or done; a ring shows progress. A bottom tab bar switches between Tasks, a Calendar view, a Year view with all twelve months of 2026 and 2027, and Settings (install help and Reset all); the Calendar shows today, a month grid you can page through, and how many days are left in the month. Tasks stay saved until you press Reset all. Also known as a task list, checklist, planner or todo app.">
+<meta name="claude:search" content="A colourful personal to-do list app with Today, This week and This month buckets, in soft yellow, green, red and brown. You add tasks, give each a colour, add timestamped comments to a task, tick them off with a small confetti burst, edit, swipe or tap to delete, and filter by all, active or done; a ring shows progress. A bottom tab bar switches between Tasks, a Calendar view, a Year view with all twelve months of 2026 and 2027, a Notes tab for separate written pages, and Settings (install help and Reset all); the Calendar shows today, a month grid you can page through, and how many days are left in the month. Tasks stay saved until you press Reset all. Also known as a task list, checklist, planner or todo app.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Shantell+Sans:wght@600;800&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
@@ -49,10 +49,12 @@ h1{font:800 clamp(26px,7.4vw,42px)/1.05 "Shantell Sans",system-ui,sans-serif;mar
 .ring .tr{stroke:var(--pad)}.ring .pr{stroke:var(--g);stroke-linecap:round;transition:stroke-dashoffset .6s cubic-bezier(.3,1.4,.5,1)}
 .ring b{position:absolute;inset:0;display:grid;place-items:center;font:800 18px "Shantell Sans",sans-serif;color:var(--gd)}
 #tabYear[aria-current=page]{background:var(--r);color:#fff}
+#tabNotes[aria-current=page]{background:var(--gd);color:var(--pad)}
+@media(max-width:380px){.tabs{gap:4px}.tabs svg{width:22px;height:22px}.tabs a{font-size:11.5px}}
 .tabs{position:fixed;z-index:5;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:10px;
   padding:8px max(env(safe-area-inset-right),12px) max(env(safe-area-inset-bottom),8px) max(env(safe-area-inset-left),12px);
   background:var(--pad);border-top:2px solid var(--edge);box-shadow:0 -10px 30px -18px rgba(80,50,20,.4)}
-.tabs a{flex:1;max-width:170px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;min-height:58px;border-radius:18px;color:var(--soft);text-decoration:none;font-weight:700;font-size:13.5px;transition:background .2s,color .2s}
+.tabs a{flex:1;max-width:150px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;min-height:58px;border-radius:16px;color:var(--soft);text-decoration:none;font-weight:700;font-size:12.5px;transition:background .2s,color .2s}
 .tabs svg{width:26px;height:26px;transition:transform .2s}
 .tabs a[aria-current=page] svg{transform:translateY(-1px) scale(1.08)}
 #tabTasks[aria-current=page]{background:var(--g);color:#22301f}
@@ -137,6 +139,27 @@ li input[type=text]{flex:1;min-height:44px;padding:6px 10px;background:var(--pad
 .foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 16px 12px;color:var(--soft);font-size:15px;flex-wrap:wrap}
 .foot button{padding:0 12px;color:var(--rd);font-weight:700;font-size:15px}
 .foot button:disabled{opacity:.35;cursor:default}
+.nts{padding:14px 12px 20px}
+.nhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 4px 10px}
+.nhead h2{margin:0;font:800 28px/1.1 "Shantell Sans",sans-serif}
+.ib.nnew{width:auto;flex:none;margin:0;display:inline-flex;align-items:center;gap:6px;padding:0 16px}
+.nnew svg{width:18px;height:18px}
+.nsearch{display:block;width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:2px solid var(--edge);border-radius:14px;padding:8px 14px;min-height:46px;margin-bottom:10px}
+.nsearch[hidden]{display:none}
+.nsearch:focus{outline:none;border-color:var(--g)}
+.nlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.ncard{position:relative;display:block;width:100%;text-align:left;background:var(--c2);border-radius:18px;padding:14px 14px 12px 20px;min-height:110px;overflow:hidden;transition:transform .15s}
+.ncard:active{transform:scale(.98)}
+.ncard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:8px;background:var(--c)}
+.ncard b{display:block;font:600 19px/1.25 "Shantell Sans",sans-serif;margin-bottom:4px;overflow-wrap:anywhere}
+.ncard p{margin:0 0 8px;color:var(--soft);font-size:15px;line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere;white-space:pre-line}
+.ncard time{font-size:12.5px;color:var(--soft)}
+.nempty{grid-column:1/-1;padding:30px 18px;border-radius:18px;background:var(--g2);text-align:center;color:var(--soft)}
+.nempty b{display:block;color:var(--ink);font:600 21px/1.3 "Shantell Sans",sans-serif;margin-bottom:4px}
+.ptitle{display:block;width:100%;font:800 clamp(26px,7vw,36px)/1.2 "Shantell Sans",sans-serif;color:var(--ink);background:transparent;border:0;border-radius:12px;padding:4px 0;resize:none;field-sizing:content;min-height:1.4em}
+.ptitle:focus,.pbody:focus{outline:none}
+.pmeta{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--soft);font-size:14px;margin:4px 0 12px;padding-bottom:10px;border-bottom:2px solid var(--pad)}
+.pbody{display:block;width:100%;min-height:62vh;font:inherit;font-size:18px;line-height:1.65;color:var(--ink);background:transparent;border:0;padding:0;resize:none;field-sizing:content}
 .yr{padding:14px 12px 20px}
 .yhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 4px 6px;flex-wrap:wrap}
 .yhead h2{margin:0;font:800 28px/1.1 "Shantell Sans",sans-serif}
@@ -368,6 +391,11 @@ body.lock{overflow:hidden}
     <p class="ydays">Tap any day to add an event. Days with events turn colourful. A small red dot marks a US public holiday.</p>
     <div class="months" id="months"></div>
   </section>
+  <section id="notesView" class="nts" hidden aria-label="Notes">
+    <div class="nhead"><h2>Notes</h2><button type="button" class="ib nnew" id="nNew"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>New note</button></div>
+    <input type="search" id="nSearch" class="nsearch" placeholder="Search notes…" aria-label="Search notes" hidden>
+    <div class="nlist" id="nList"></div>
+  </section>
   <section id="setView" class="set" hidden aria-label="Settings">
     <p class="hello">Hello Samy 👋</p>
     <h2>Settings</h2>
@@ -406,6 +434,7 @@ body.lock{overflow:hidden}
       <ul class="tips">
         <li>Pick a bucket at the top: <b>Today</b>, <b>Week</b> or <b>Month</b>. New tasks go into the bucket you're in.</li>
         <li>Type a task, pick a colour and press <b>Add</b>.</li>
+        <li><b>Notes</b> keeps separate pages of writing. Tap <b>New note</b>, give it a title and write. It saves as you type; <b>Notes</b> at the top takes you back to the list.</li>
         <li>Use the small <b>→ Day</b>, <b>→ Week</b> or <b>→ Month</b> buttons on a card to move it to another bucket.</li>
         <li>Tick the box when it's done. The ring shows your progress.</li>
         <li>Tap a task card to open it full screen. There you can rename it, change its bucket or colour, and read or write comments. Tap <b>Back</b> to return.</li>
@@ -420,6 +449,7 @@ body.lock{overflow:hidden}
   <a href="#tasks" id="tabTasks" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="3"/><path d="M8 9l1.5 1.5L12 8M8 15l1.5 1.5L12 14M14.5 9.5H17M14.5 15.5H17"/></svg>Tasks</a>
   <a href="#calendar" id="tabCal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="12" cy="15.5" r="1.6" fill="currentColor"/></svg>Calendar</a>
   <a href="#year" id="tabYear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>Year</a>
+  <a href="#notes" id="tabNotes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 11h7M9 14.5h7M9 18h4"/></svg>Notes</a>
   <a href="#settings" id="tabSet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</a>
 </nav>
 <div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgT">
@@ -479,6 +509,17 @@ body.lock{overflow:hidden}
   <button type="button" class="lalt" id="kForgot">Forgot PIN?</button>
   <button type="button" class="lerase" id="kErase" hidden>Erase everything and unlock</button>
 </div>
+<div class="detail" id="note" hidden role="dialog" aria-modal="true" aria-label="Note">
+  <div class="dbar">
+    <button type="button" id="pBack" class="dback"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Notes</button>
+    <button type="button" id="pDel" class="ddel">Delete note</button>
+  </div>
+  <div class="dwrap">
+    <textarea id="pTitle" class="ptitle" rows="1" maxlength="200" placeholder="Title" aria-label="Note title"></textarea>
+    <div class="pmeta"><span id="pWhen"></span><div class="dcols" id="pCols" role="group" aria-label="Note colour"><button type="button" class="dot c-yellow" data-c="yellow" aria-label="Yellow"><i></i></button><button type="button" class="dot c-green" data-c="green" aria-label="Green"><i></i></button><button type="button" class="dot c-red" data-c="red" aria-label="Red"><i></i></button><button type="button" class="dot c-brown" data-c="brown" aria-label="Brown"><i></i></button></div></div>
+    <textarea id="pBody" class="pbody" maxlength="20000" placeholder="Start writing…" aria-label="Note text"></textarea>
+  </div>
+</div>
 <div class="toast" id="toast" role="status"><span id="toastMsg"></span><button type="button" id="undo">Undo</button></div>
 
 <script>
@@ -515,6 +556,11 @@ const cleanEvents = o => {
 };
 let events = (() => { try { return cleanEvents(JSON.parse(lsGet(EKEY))); } catch { return {}; } })(), eventsAt = +lsGet('todo.eventsAt') || 0;
 
+/* Notes: separate pages, [{ id, title, body, color, created, updated }]. Saved in the same three places as tasks. */
+const NKEY = 'todo.notes.v1';
+const cleanNotesList = a => Array.isArray(a) ? a.filter(n => n && typeof n.id === 'string' && (typeof n.title === 'string' || typeof n.body === 'string')).map(n => ({ id: n.id, title: String(n.title || '').slice(0, 200), body: String(n.body || '').slice(0, 20000), color: COLORS.includes(n.color) ? n.color : 'yellow', created: +n.created || Date.now(), updated: +n.updated || +n.created || Date.now() })) : [];
+let notes = (() => { try { return cleanNotesList(JSON.parse(lsGet(NKEY))); } catch { return []; } })(), notesAt = +lsGet('todo.notesAt') || 0;
+
 const IDB = {
   db: null,
   open() { return new Promise(res => { try { const r = indexedDB.open('todo-app', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(this.db = r.result); r.onerror = () => res(null); } catch { res(null); } }); },
@@ -545,6 +591,32 @@ function push() {
   }
 }
 const save = () => { saveLocal(); push(); };
+let ntSynced = '';
+function saveNotes() {
+  notesAt = Date.now();
+  try { localStorage.setItem(NKEY, JSON.stringify(notes)); localStorage.setItem('todo.notesAt', notesAt); } catch {}
+  IDB.put('notes', { notes, notesAt });
+  pushNotes();
+}
+function pushNotes() {
+  if (!cloud) return;
+  const j = JSON.stringify(notes);
+  if (j === ntSynced) return;
+  ntSynced = j; busy++;
+  Promise.resolve(cloud.doc('__notes').set({ id: '__notes', kind: 'notes', list: notes, savedAt: notesAt })).catch(() => { ntSynced = ''; }).finally(() => { busy--; quietUntil = Date.now() + 1500; });
+}
+function takeRemoteNotes(snap) {
+  const d = snap.docs.map(x => x.data()).find(x => x && x.id === '__notes');
+  if (!d) return false;
+  if ((+d.savedAt || 0) > notesAt) {
+    notes = cleanNotesList(d.list); notesAt = +d.savedAt;
+    try { localStorage.setItem(NKEY, JSON.stringify(notes)); localStorage.setItem('todo.notesAt', notesAt); } catch {}
+    IDB.put('notes', { notes, notesAt });
+    ntSynced = JSON.stringify(notes);
+    if (!noteId && !$('notesView').hidden) renderNotes();
+  } else ntSynced = JSON.stringify(cleanNotesList(d.list));
+  return true;
+}
 let evSynced = '';
 function saveEvents() {
   eventsAt = Date.now();
@@ -591,6 +663,12 @@ async function startStorage() {
     try { localStorage.setItem(EKEY, JSON.stringify(events)); localStorage.setItem('todo.eventsAt', eventsAt); } catch {}
     refreshEvents();
   } else IDB.put('events', { events, eventsAt });
+  const ns = await IDB.get('notes');
+  if (ns && (+ns.notesAt || 0) > notesAt) {
+    notes = cleanNotesList(ns.notes); notesAt = +ns.notesAt;
+    try { localStorage.setItem(NKEY, JSON.stringify(notes)); localStorage.setItem('todo.notesAt', notesAt); } catch {}
+    if (!$('notesView').hidden) renderNotes();
+  } else IDB.put('notes', { notes, notesAt });
   storeStatus(!!window.claude?.use);
   startCloud();
 }
@@ -610,6 +688,7 @@ async function startCloud() {
       if (!cloud) {
         cloud = col;
         if (!takeRemoteEvents(snap) && Object.keys(events).length) pushEvents();
+        if (!takeRemoteNotes(snap) && notes.length) pushNotes();
         const remote = snap.docs.map(d => d.data()).filter(valid);
         if (!remote.length) { push(); storeStatus(); return; }
         synced = new Map(remote.map(t => [t.id, JSON.stringify({ ...clean(t), order: t.order })]));
@@ -619,7 +698,7 @@ async function startCloud() {
         saveLocal(); if (localOnly.length) push(); render(); storeStatus(); return;
       }
       if (busy || Date.now() < quietUntil) return;
-      takeRemoteEvents(snap);
+      takeRemoteEvents(snap); takeRemoteNotes(snap);
       const remote = snap.docs.map(d => d.data()).filter(valid).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
       synced = new Map(remote.map(t => [t.id, JSON.stringify({ ...clean(t), order: t.order })]));
       items = remote.map(clean); saveLocal();
@@ -633,9 +712,11 @@ function resetAll() {
   try { localStorage.removeItem(KEY); localStorage.removeItem('todo.color'); localStorage.removeItem('todo.savedAt'); localStorage.removeItem('todo.bucket'); } catch {}
   events = {};
   try { localStorage.removeItem(EKEY); localStorage.removeItem('todo.eventsAt'); } catch {}
+  notes = [];
+  try { localStorage.removeItem(NKEY); localStorage.removeItem('todo.notesAt'); } catch {}
   try { localStorage.removeItem('todo.pin'); localStorage.removeItem('todo.wxLoc'); localStorage.removeItem('todo.wx'); } catch {}
   IDB.clear();
-  saveLocal(); push(); saveEvents(); render();
+  saveLocal(); push(); saveEvents(); saveNotes(); render();
   $('toast').classList.remove('show');
 }
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -855,6 +936,10 @@ $('clearDone').addEventListener('click', () => {
 
 $('undo').addEventListener('click', () => {
   if (!lastRemoved) return;
+  if (lastRemoved.note) {
+    notes.splice(Math.min(lastRemoved.at, notes.length), 0, lastRemoved.note);
+    lastRemoved = null; saveNotes(); renderNotes(); $('toast').classList.remove('show'); return;
+  }
   if (lastRemoved.event) {
     const { day, event } = lastRemoved;
     events[day] = [...(events[day] || []), event].sort((a, b) => a.at - b.at);
@@ -1064,7 +1149,84 @@ $('eList').addEventListener('click', e => {
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('day').hidden && $('dlg').hidden) closeDay(); });
 
 let lastView = null;
+/* Notes list and note page */
+let noteId = null, noteFromList = false, noteTimer = null;
+const noteTitle = n => n.title.trim() || n.body.trim().split('\n')[0].slice(0, 60) || 'Untitled note';
+function renderNotes() {
+  const q = $('nSearch').value.trim().toLowerCase();
+  $('nSearch').hidden = notes.length < 4 && !q;
+  const list = [...notes].sort((a, b) => b.updated - a.updated).filter(n => !q || (n.title + ' ' + n.body).toLowerCase().includes(q));
+  if (!list.length) {
+    const e = el('div', 'nempty'); e.innerHTML = '<b></b><span></span>';
+    e.firstChild.textContent = q ? 'No notes match' : 'No notes yet';
+    e.lastChild.textContent = q ? 'Try another word.' : 'Tap New note to write your first page.';
+    $('nList').replaceChildren(e); return;
+  }
+  $('nList').replaceChildren(...list.map(n => {
+    const c = el('button', 'ncard c-' + n.color, { type: 'button', 'data-id': n.id });
+    const b = el('b'); b.textContent = noteTitle(n);
+    const pv = el('p'); pv.textContent = n.title.trim() ? n.body.trim() : n.body.trim().split('\n').slice(1).join('\n');
+    const tm = el('time'); tm.textContent = 'Edited ' + fmtTime(n.updated);
+    c.append(b); if (pv.textContent) c.append(pv); c.append(tm); return c;
+  }));
+}
+function openNote(id) { noteFromList = true; location.hash = '#note-' + id; }
+function flushNote() {
+  clearTimeout(noteTimer); noteTimer = null;
+  const n = notes.find(x => x.id === noteId); if (!n) return;
+  const t = $('pTitle').value, b = $('pBody').value;
+  if (t !== n.title || b !== n.body) { n.title = t; n.body = b; n.updated = Date.now(); saveNotes(); }
+  $('pWhen').textContent = 'Saved · ' + fmtTime(n.updated);
+}
+function closeNote() {
+  flushNote();
+  if (noteFromList) { noteFromList = false; history.back(); } else location.hash = '#notes';
+}
+function renderNotePage() {
+  const n = notes.find(x => x.id === noteId); if (!n) return;
+  $('note').className = 'detail c-' + n.color;
+  $('pTitle').value = n.title; $('pBody').value = n.body;
+  $('pWhen').textContent = 'Edited ' + fmtTime(n.updated);
+  document.querySelectorAll('#pCols button').forEach(b => b.setAttribute('aria-pressed', b.dataset.c === n.color));
+}
+$('nNew').addEventListener('click', () => {
+  const n = { id: 'n' + uid(), title: '', body: '', color: COLORS[notes.length % 4], created: Date.now(), updated: Date.now() };
+  notes.unshift(n); saveNotes(); openNote(n.id);
+  setTimeout(() => $('pTitle').focus(), 80);
+});
+$('nList').addEventListener('click', e => { const c = e.target.closest('.ncard'); if (c) openNote(c.dataset.id); });
+$('nSearch').addEventListener('input', renderNotes);
+for (const id of ['pTitle', 'pBody']) $(id).addEventListener('input', () => { $('pWhen').textContent = 'Saving…'; clearTimeout(noteTimer); noteTimer = setTimeout(flushNote, 500); });
+$('pTitle').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('pBody').focus(); } });
+$('pBack').addEventListener('click', closeNote);
+$('pCols').addEventListener('click', e => {
+  const b = e.target.closest('button'); const n = notes.find(x => x.id === noteId); if (!b || !n) return;
+  flushNote(); n.color = b.dataset.c; n.updated = Date.now(); saveNotes(); renderNotePage();
+});
+$('pDel').addEventListener('click', () => {
+  const i = notes.findIndex(x => x.id === noteId); if (i < 0) return;
+  clearTimeout(noteTimer); const gone = notes[i]; noteId = null; notes.splice(i, 1); saveNotes();
+  $('note').hidden = true; document.body.classList.remove('lock');
+  if (noteFromList) { noteFromList = false; history.back(); } else location.hash = '#notes';
+  setTimeout(() => { lastRemoved = { note: gone, at: i }; toast('Note deleted'); }, 80);
+});
+addEventListener('pagehide', flushNote);
+document.addEventListener('visibilitychange', () => { if (document.hidden && noteId) flushNote(); });
+
 function route() {
+  const nm = /^#note-([A-Za-z0-9]+)$/.exec(location.hash);
+  if (nm && notes.some(n => n.id === nm[1])) {
+    noteId = nm[1]; $('note').hidden = false; document.body.classList.add('lock');
+    $('toast').classList.remove('show'); renderNotePage(); $('note').scrollTop = 0;
+    return;
+  }
+  if (noteId) {
+    flushNote();
+    const n = notes.find(x => x.id === noteId);
+    if (n && !n.title.trim() && !n.body.trim()) { notes = notes.filter(x => x !== n); saveNotes(); }
+    noteId = null; $('note').hidden = true; document.body.classList.remove('lock');
+    if (nm) { location.replace('#notes'); return; }
+  }
   const dm = /^#day-(\d{4}-\d{2}-\d{2})$/.exec(location.hash);
   if (dm) {
     dayKey = dm[1]; $('day').hidden = false; document.body.classList.add('lock');
@@ -1079,14 +1241,15 @@ function route() {
     return;
   }
   if (detailId) { commitTitle(); detailId = null; $('detail').hidden = true; document.body.classList.remove('lock'); if (m) { location.replace('#tasks'); return; } }
-  const v = location.hash === '#calendar' ? 'cal' : location.hash === '#settings' ? 'set' : location.hash === '#year' ? 'year' : 'tasks';
-  $('tasksView').hidden = v !== 'tasks'; $('calView').hidden = v !== 'cal'; $('setView').hidden = v !== 'set'; $('yearView').hidden = v !== 'year';
-  for (const [id, k] of [['tabTasks', 'tasks'], ['tabCal', 'cal'], ['tabYear', 'year'], ['tabSet', 'set']]) {
+  const v = location.hash === '#calendar' ? 'cal' : location.hash === '#settings' ? 'set' : location.hash === '#year' ? 'year' : location.hash === '#notes' ? 'notes' : 'tasks';
+  $('tasksView').hidden = v !== 'tasks'; $('calView').hidden = v !== 'cal'; $('setView').hidden = v !== 'set'; $('yearView').hidden = v !== 'year'; $('notesView').hidden = v !== 'notes';
+  for (const [id, k] of [['tabTasks', 'tasks'], ['tabCal', 'cal'], ['tabYear', 'year'], ['tabNotes', 'notes'], ['tabSet', 'set']]) {
     if (k === v) $(id).setAttribute('aria-current', 'page'); else $(id).removeAttribute('aria-current');
   }
   if (v !== 'tasks') $('toast').classList.remove('show');
   if (v === 'cal') { renderCal(); if (pendingMonth) { view = pendingMonth; pendingMonth = null; renderGrid(); } }
   if (v === 'year') renderYear();
+  if (v === 'notes') renderNotes();
   if (v === 'set') renderSet();
   if (v !== lastView) scrollTo(0, 0);
   lastView = v;
