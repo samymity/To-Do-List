@@ -48,6 +48,7 @@ It then opens full screen from its own icon, like any other app. No build step: 
 
 Newest first. One line per change.
 
+- 2026-12-14: Added app-template-prompt.md, a reusable prompt for building new apps like this one (the app itself is unchanged).
 - 2026-12-14: Added a Notes tab: write separate notes, each on its own page, and see them all in a list.
 - 2026-12-11: Added live info from free APIs: weather, a quote of the day, and US holidays on the calendars.
 - 2026-12-09: Added App lock: a 4-digit PIN screen so only you can open the list.
