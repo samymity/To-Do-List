@@ -22,6 +22,7 @@ A simple personal to-do list app that works well on a phone.
   - Each answer is kept on the phone, so the app still works offline. **Reset all** also forgets your location
 - **Calendar** tab: today's date, this month's grid with today circled, how many days are left in the month (and the year); page through months and tap any day to see how far it is from today
 - **App lock**: in Settings, set a 4-digit PIN. The app then asks for it every time it opens, and again after 30 seconds away. You can change the PIN, lock now or turn the lock off (both need the current PIN). 5 wrong tries wait 30 seconds. **Forgot PIN?** can only erase everything and unlock. The PIN is kept on the phone as a salted hash, never as plain digits
+- **Wins** tab: write down what you achieved each day. Wins are grouped by date; use the arrows or tap the date to look back at any day, see today's count, your streak and the total, and tap a day in the history list to open it. Delete has **Undo**. Wins are kept only in this phone's local storage (key `todo.achievements.v1`), and **Reset all** clears them
 - **Settings** tab: opens with a **Hello Samy 👋** greeting, then install help, your data (with **Reset all**) and tips on how to use the app
 
 ## Your data stays until you press Reset all
@@ -48,6 +49,7 @@ It then opens full screen from its own icon, like any other app. No build step: 
 
 Newest first. One line per change.
 
+- 2026-12-19: Added a Wins tab: daily achievements by date, saved on this device only.
 - 2026-12-14: Added app-template-prompt.md, a reusable prompt for building new apps like this one (the app itself is unchanged).
 - 2026-12-14: Added a Notes tab: write separate notes, each on its own page, and see them all in a list.
 - 2026-12-11: Added live info from free APIs: weather, a quote of the day, and US holidays on the calendars.
