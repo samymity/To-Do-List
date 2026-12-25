@@ -4,6 +4,7 @@ A simple personal to-do list app that works well on a phone.
 
 ## What it does
 
+- **Daily** tab: a checklist that starts fresh every day. It begins with Exercise, Good posture and Brush teeth (morning and evening); add your own as **Once a day** or **Morning + evening**, and remove any with **Undo**. Use the arrows, the date or the 30-day grid to see or fix an earlier day. It shows today's ticks, full days in a row and full days in the last 30. Every day is kept (not just the last month) until **Reset all**, which brings back the starter items. Removing an item keeps it on past days
 - **Notes** tab: write separate notes, each its own page with a title, text and colour. The tab lists them newest first (with search once you have a few); notes save as you type and can be deleted with Undo
 - Three buckets at the top of Tasks: **Today**, **Week** and **Month**, each with its count, time left and a progress bar. New tasks go into the bucket you're in; the small **→ Day / → Week / → Month** buttons on a card move it
 - Add a task (type it and press **Add** or Enter) and pick a colour: soft yellow, green, red or brown
@@ -27,7 +28,7 @@ A simple personal to-do list app that works well on a phone.
 
 ## Your data stays until you press Reset all
 
-Tasks and day events are kept in three places, and the newest copy wins:
+Tasks, day events, notes and the daily checklist are kept in three places, and the newest copy wins:
 
 1. `localStorage`, read first so the list shows at once.
 2. IndexedDB, the browser's on-device database. The app asks the browser for persistent storage so the phone does not clean it up. Tasks survive closing the app and restarting the phone.
@@ -49,6 +50,7 @@ It then opens full screen from its own icon, like any other app. No build step: 
 
 Newest first. One line per change.
 
+- 2026-12-25: Added a Daily tab: a checklist you tick each day, with the last 30 days on a grid and all past days saved.
 - 2026-12-19: Added a Wins tab: daily achievements by date, saved on this device only.
 - 2026-12-14: Added app-template-prompt.md, a reusable prompt for building new apps like this one (the app itself is unchanged).
 - 2026-12-14: Added a Notes tab: write separate notes, each on its own page, and see them all in a list.
