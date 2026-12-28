@@ -52,6 +52,7 @@ h1{font:800 clamp(26px,7.4vw,42px)/1.05 "Shantell Sans",system-ui,sans-serif;mar
 #tabNotes[aria-current=page]{background:var(--gd);color:var(--pad)}
 #tabDaily[aria-current=page]{background:var(--g);color:#23301f}
 #tabWins[aria-current=page]{background:var(--bd);color:var(--pad)}
+#tabVer[aria-current=page]{background:var(--y);color:#33281c}
 @media(max-width:440px){.tabs{gap:2px;padding-inline:6px}.tabs a{font-size:11px;padding:6px 0}.tabs svg{width:22px;height:22px}}
 @media(max-width:440px){nav.tabs{gap:1px;padding-inline:4px}nav.tabs a{flex:1 1 auto;font-size:11px}}
 .tabs{position:fixed;z-index:5;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:10px;
@@ -198,6 +199,40 @@ li input[type=text]{flex:1;min-height:44px;padding:6px 10px;background:var(--pad
 .dkey i{display:inline-block;width:13px;height:13px;border-radius:4px;border:2px solid var(--edge);background:var(--bg);margin-right:5px;vertical-align:-2px}
 .dkey .some{background:var(--y2);border-color:var(--y)}.dkey .full{background:var(--gd);border-color:var(--gd)}
 .nts{padding:14px 12px 20px}
+.vnow{background:linear-gradient(130deg,var(--y2),var(--g2));border-radius:20px;padding:16px 18px}
+.vnow span{font-size:14.5px;color:var(--soft)}
+.vnow b{display:block;font:800 44px/1.1 "Shantell Sans",sans-serif;color:var(--bd);font-variant-numeric:tabular-nums}
+.vnow p{margin:4px 0 0;font-size:19px;line-height:1.35;overflow-wrap:anywhere}
+.vin{width:100%;min-height:48px;padding:8px 14px;border-radius:14px;border:2px solid var(--edge);background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+.vin:focus-visible,.vi input:focus-visible{outline:3px solid var(--bd);outline-offset:1px}
+textarea.vin{display:block;resize:vertical;min-height:76px}
+.vform{display:grid;gap:8px}
+.vform .dyseg{margin:0}.vform .dyseg[hidden]{display:none}
+.vform .dyseg button{min-height:48px}
+.vform .go,.vrow .go{min-height:48px;border-radius:14px;padding:0 18px;background:var(--gd);color:var(--pad);font-weight:700}
+.vline{position:relative;display:grid;gap:10px;padding-left:22px}
+.vline::before{content:"";position:absolute;left:6px;top:14px;bottom:14px;width:3px;border-radius:3px;background:var(--edge)}
+.vc{position:relative;border-radius:16px;background:var(--bg);border:2px solid var(--edge);padding:10px 4px 10px 14px}
+.vc::before{content:"";position:absolute;left:-23px;top:20px;width:13px;height:13px;border-radius:99px;background:var(--b);border:3px solid var(--pad)}
+.vc.major{background:var(--y2);border-color:var(--y)}.vc.major::before{background:var(--y)}
+.vc.cur::before{background:var(--gd)}
+.vc .vh{display:flex;align-items:center;gap:8px}
+.vc .vh b{font:800 21px/1.2 "Shantell Sans",sans-serif;color:var(--bd);font-variant-numeric:tabular-nums}
+.vc .vh span{flex:1;font-size:14px;color:var(--soft);overflow-wrap:anywhere}
+.vc p{margin:0;padding-right:10px;overflow-wrap:anywhere}
+.vc ul{margin:6px 0 0;padding:0;display:block}
+.vc li{display:block;min-height:0;background:none;padding:1px 10px 1px 0;margin:0;animation:none;border-radius:0;color:var(--gd);font-size:15px;overflow-wrap:anywhere}
+.vc .vform{padding-right:10px}
+.vrow{display:flex;gap:8px;justify-content:flex-end}
+.vrow .no{min-height:48px;padding:0 16px;font-weight:700;color:var(--soft)}
+.vi{display:flex;align-items:center;gap:4px;background:var(--r2);border-radius:16px;padding:4px 4px 4px 12px;min-height:56px}
+.vi.ok{background:var(--g2)}
+.vi label{flex:1;display:flex;align-items:center;gap:12px;min-height:48px;cursor:pointer;overflow-wrap:anywhere}
+.vi input{flex:none;width:26px;height:26px;margin:0;accent-color:var(--gd)}
+.vi.ok label span{color:var(--soft);text-decoration:line-through}
+#viForm{padding-inline:0}
+.vc .ndel,.vi .ndel{min-width:44px;min-height:44px}
+.vhint{margin:0 4px 8px;color:var(--soft);font-size:15px}
 .nhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 4px 10px}
 .nhead h2{margin:0;font:800 28px/1.1 "Shantell Sans",sans-serif}
 .ib.nnew{width:auto;flex:none;margin:0;display:inline-flex;align-items:center;gap:6px;padding:0 16px}
@@ -501,6 +536,28 @@ body.lock{overflow:hidden}
     <h3 class="whist">History</h3>
     <div id="wHist"></div>
   </section>
+  <section id="verView" class="wns" hidden aria-label="My versions">
+    <h2>My versions</h2>
+    <div class="vnow" id="vNow"></div>
+    <h3 class="whist" id="vAddT">Write a new version</h3>
+    <form class="vform" id="vForm" autocomplete="off">
+      <div class="dyseg" id="vSeg" role="group" aria-label="How big is the change">
+        <button type="button" data-big="0" aria-pressed="true"></button><button type="button" data-big="1" aria-pressed="false"></button>
+      </div>
+      <input type="text" class="vin" id="vText" maxlength="300" enterkeyhint="done" aria-label="One line about this version of you">
+      <input type="text" class="vin" id="vWhen" maxlength="60" placeholder="When? (optional) e.g. 2019" enterkeyhint="done" aria-label="When, optional">
+      <button class="go" type="submit" id="vGo"></button>
+    </form>
+    <h3 class="whist">Working on</h3>
+    <p class="vhint" id="vHint"></p>
+    <div class="wlist" id="vIssues"></div>
+    <form class="add wadd" id="viForm" autocomplete="off">
+      <input type="text" id="viNew" maxlength="200" placeholder="I want to change…" enterkeyhint="done" aria-label="Something to change">
+      <button class="go" type="submit">Add</button>
+    </form>
+    <h3 class="whist">My story so far</h3>
+    <div class="vline" id="vList"></div>
+  </section>
   <section id="setView" class="set" hidden aria-label="Settings">
     <p class="hello">Hello Samy 👋</p>
     <h2>Settings</h2>
@@ -541,6 +598,7 @@ body.lock{overflow:hidden}
         <li>Type a task, pick a colour and press <b>Add</b>.</li>
         <li><b>Daily</b> is a checklist that starts fresh every day. Tick what you did; use the arrows or the 30-day grid to look back or fix an earlier day.</li>
         <li><b>Wins</b> is your daily achievements diary. Add what you got done; use the arrows or tap the date to see another day. History lists every day newest first.</li>
+        <li><b>Versions</b> is your own changelog. Write one line for each version of you: <b>Small step</b> goes 1, 1.1, 1.2 and <b>Big change</b> goes to 2. Tick what you fixed under <b>Working on</b> and it is saved with your next version.</li>
         <li><b>Notes</b> keeps separate pages of writing. Tap <b>New note</b>, give it a title and write. It saves as you type; <b>Notes</b> at the top takes you back to the list.</li>
         <li>Use the small <b>→ Day</b>, <b>→ Week</b> or <b>→ Month</b> buttons on a card to move it to another bucket.</li>
         <li>Tick the box when it's done. The ring shows your progress.</li>
@@ -559,6 +617,7 @@ body.lock{overflow:hidden}
   <a href="#year" id="tabYear"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="2"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="2"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="2"/></svg>Year</a>
   <a href="#notes" id="tabNotes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 11h7M9 14.5h7M9 18h4"/></svg>Notes</a>
   <a href="#wins" id="tabWins"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4v3h-4z"/></svg>Wins</a>
+  <a href="#versions" id="tabVer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4.5v-5H13v-5h4.5V5"/><path d="M14 8l3.5-3.5L21 8"/></svg>Versions</a>
   <a href="#settings" id="tabSet"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings</a>
 </nav>
 <div class="dlg" id="dlg" hidden role="dialog" aria-modal="true" aria-labelledby="dlgT">
@@ -692,6 +751,18 @@ const cleanDaily = o => {
 };
 let daily = (() => { try { return cleanDaily(JSON.parse(lsGet(DKEY))); } catch { return dailyStart(); } })(), dailyAt = +lsGet('todo.dailyAt') || 0;
 
+/* My versions: a changelog of yourself. Saved in the same three places as tasks.
+   list: [{ id, num: "1.2", text, when, fixed: [text] }], kept in version order (1.9 < 1.10 < 2); issues: [{ id, text, done }].
+   Ticked issues move into `fixed` of the next version that is added. */
+const VKEY = 'todo.versions.v1', VNUM = /^\d{1,4}(\.\d{1,4}){0,2}$/;
+const verCmp = (a, b) => { const x = a.num.split('.'), y = b.num.split('.'); for (let i = 0; i < 3; i++) { const d = (+x[i] || 0) - (+y[i] || 0); if (d) return d; } return 0; };
+const cleanVers = o => ({
+  list: (Array.isArray(o?.list) ? o.list : []).filter(v => v && typeof v.id === 'string' && VNUM.test(v.num) && typeof v.text === 'string')
+    .map(v => ({ id: v.id, num: v.num, text: v.text.slice(0, 300), when: String(v.when || '').slice(0, 60), fixed: (Array.isArray(v.fixed) ? v.fixed : []).filter(x => typeof x === 'string').map(x => x.slice(0, 200)) })).sort(verCmp),
+  issues: (Array.isArray(o?.issues) ? o.issues : []).filter(x => x && typeof x.id === 'string' && typeof x.text === 'string').map(x => ({ id: x.id, text: x.text.slice(0, 200), done: !!x.done }))
+});
+let vers = (() => { try { return cleanVers(JSON.parse(lsGet(VKEY))); } catch { return cleanVers(); } })(), versAt = +lsGet('todo.versionsAt') || 0;
+
 const IDB = {
   db: null,
   open() { return new Promise(res => { try { const r = indexedDB.open('todo-app', 1); r.onupgradeneeded = () => r.result.createObjectStore('kv'); r.onsuccess = () => res(this.db = r.result); r.onerror = () => res(null); } catch { res(null); } }); },
@@ -768,6 +839,27 @@ function takeRemoteDaily(snap) {
   if ((+d.savedAt || 0) > dailyAt) { daily = cleanDaily(d.daily); dailyAt = +d.savedAt; keepDaily(); if (!$('dailyView').hidden) renderDaily(); }
   return true;
 }
+let vrSynced = '';
+function keepVers() {
+  try { localStorage.setItem(VKEY, JSON.stringify(vers)); localStorage.setItem('todo.versionsAt', versAt); } catch {}
+  IDB.put('versions', { vers, versAt });
+}
+function saveVers() { versAt = Date.now(); keepVers(); pushVers(); }
+function pushVers() {
+  if (!cloud) return;
+  const j = JSON.stringify(vers);
+  if (j === vrSynced) return;
+  vrSynced = j; busy++;
+  Promise.resolve(cloud.doc('__versions').set({ id: '__versions', kind: 'versions', vers, savedAt: versAt })).catch(() => { vrSynced = ''; }).finally(() => { busy--; quietUntil = Date.now() + 1500; });
+}
+function takeRemoteVers(snap) {
+  const d = snap.docs.map(x => x.data()).find(x => x && x.id === '__versions');
+  if (!d) return false;
+  vrSynced = JSON.stringify(cleanVers(d.vers));
+  if ((+d.savedAt || 0) > versAt) { vers = cleanVers(d.vers); versAt = +d.savedAt; keepVers(); refreshVers(); }
+  else if (versAt > (+d.savedAt || 0)) pushVers();
+  return true;
+}
 let evSynced = '';
 function saveEvents() {
   eventsAt = Date.now();
@@ -823,6 +915,9 @@ async function startStorage() {
   const ds = await IDB.get('daily');
   if (ds && (+ds.dailyAt || 0) > dailyAt) { daily = cleanDaily(ds.daily); dailyAt = +ds.dailyAt; keepDaily(); if (!$('dailyView').hidden) renderDaily(); }
   else if (dailyAt) IDB.put('daily', { daily, dailyAt });
+  const vs = await IDB.get('versions');
+  if (vs && (+vs.versAt || 0) > versAt) { vers = cleanVers(vs.vers); versAt = +vs.versAt; keepVers(); refreshVers(); }
+  else if (versAt) IDB.put('versions', { vers, versAt });
   storeStatus(!!window.claude?.use);
   startCloud();
 }
@@ -844,6 +939,7 @@ async function startCloud() {
         if (!takeRemoteEvents(snap) && Object.keys(events).length) pushEvents();
         if (!takeRemoteNotes(snap) && notes.length) pushNotes();
         if (!takeRemoteDaily(snap) && dailyAt) pushDaily();
+        if (!takeRemoteVers(snap) && versAt) pushVers();
         const remote = snap.docs.map(d => d.data()).filter(valid);
         if (!remote.length) { push(); storeStatus(); return; }
         synced = new Map(remote.map(t => [t.id, JSON.stringify({ ...clean(t), order: t.order })]));
@@ -853,7 +949,7 @@ async function startCloud() {
         saveLocal(); if (localOnly.length) push(); render(); storeStatus(); return;
       }
       if (busy || Date.now() < quietUntil) return;
-      takeRemoteEvents(snap); takeRemoteNotes(snap); takeRemoteDaily(snap);
+      takeRemoteEvents(snap); takeRemoteNotes(snap); takeRemoteDaily(snap); takeRemoteVers(snap);
       const remote = snap.docs.map(d => d.data()).filter(valid).sort((a, b) => (a.order ?? 0) - (b.order ?? 0));
       synced = new Map(remote.map(t => [t.id, JSON.stringify({ ...clean(t), order: t.order })]));
       items = remote.map(clean); saveLocal();
@@ -869,12 +965,12 @@ function resetAll() {
   try { localStorage.removeItem(EKEY); localStorage.removeItem('todo.eventsAt'); } catch {}
   wins = {};
   try { localStorage.removeItem(ACHKEY); } catch {}
-  daily = dailyStart();
+  daily = dailyStart(); vers = cleanVers(); verEdit = '';
   notes = [];
   try { localStorage.removeItem(NKEY); localStorage.removeItem('todo.notesAt'); } catch {}
   try { localStorage.removeItem('todo.pin'); localStorage.removeItem('todo.wxLoc'); localStorage.removeItem('todo.wx'); } catch {}
   IDB.clear();
-  saveLocal(); push(); saveEvents(); saveNotes(); saveDaily(); render();
+  saveLocal(); push(); saveEvents(); saveNotes(); saveDaily(); saveVers(); render();
   $('toast').classList.remove('show');
 }
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
@@ -1101,6 +1197,11 @@ $('undo').addEventListener('click', () => {
   if (lastRemoved.daily) {
     const t = daily.items.find(x => x.id === lastRemoved.daily); if (t) t.to = '';
     lastRemoved = null; saveDaily(); renderDaily(); $('toast').classList.remove('show'); return;
+  }
+  if (lastRemoved.ver || lastRemoved.issue) {
+    if (lastRemoved.ver) { vers.list.push(lastRemoved.ver); vers.list.sort(verCmp); }
+    else vers.issues.splice(Math.min(lastRemoved.at, vers.issues.length), 0, lastRemoved.issue);
+    lastRemoved = null; saveVers(); renderVers(); $('toast').classList.remove('show'); return;
   }
   if (lastRemoved.note) {
     notes.splice(Math.min(lastRemoved.at, notes.length), 0, lastRemoved.note);
@@ -1550,6 +1651,108 @@ setInterval(dyRoll, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) dyRoll(); });
 window.addEventListener('storage', e => { if (e.key === DKEY) { try { daily = cleanDaily(JSON.parse(e.newValue)); } catch { daily = dailyStart(); } dailyAt = +lsGet('todo.dailyAt') || Date.now(); if (!$('dailyView').hidden) renderDaily(); } });
 
+/* My versions view. verEdit is the id of the version being edited in place. */
+let verBig = false, verEdit = '';
+const refreshVers = () => { if (!$('verView').hidden && !verEdit) renderVers(); };
+function nextNum(big) {
+  const last = vers.list.at(-1); if (!last) return '1';
+  const [a, b] = last.num.split('.');
+  return big ? String(+a + 1) : a + '.' + ((+b || 0) + 1);
+}
+function renderIssues() {
+  const ok = vers.issues.filter(x => x.done).length;
+  $('vHint').textContent = ok ? ok + ' fixed. ' + (ok === 1 ? 'It' : 'They') + ' will be saved with your next version.' : 'Things you want to change in yourself. Tick one when you have fixed it.';
+  $('vIssues').replaceChildren(...vers.issues.map(x => {
+    const r = el('div', 'vi' + (x.done ? ' ok' : '')); r.dataset.id = x.id;
+    const l = el('label'), c = el('input', '', { type: 'checkbox' }), t = el('span'); c.checked = x.done; t.textContent = x.text; l.append(c, t);
+    const d = el('button', 'ndel', { type: 'button', 'aria-label': 'Delete: ' + x.text }); d.innerHTML = iconDel;
+    r.append(l, d); return r;
+  }));
+}
+function renderVers() {
+  renderIssues();
+  const cur = vers.list.at(-1), num = nextNum(verBig), now = $('vNow');
+  now.innerHTML = '<span></span><b></b><p></p>';
+  now.children[0].textContent = cur ? 'You are now on' : 'Everyone starts somewhere';
+  now.children[1].textContent = 'Version ' + (cur ? cur.num : '1');
+  now.children[2].textContent = cur ? cur.text : 'Write one honest line about how you were. Then add a version each time you change.';
+  $('vAddT').textContent = cur ? 'Write a new version' : 'Write your version 1';
+  $('vSeg').hidden = !cur;
+  for (const b of $('vSeg').children) {
+    const big = b.dataset.big === '1'; b.setAttribute('aria-pressed', big === verBig);
+    b.textContent = (big ? 'Big change: ' : 'Small step: ') + nextNum(big);
+  }
+  $('vText').placeholder = cur ? 'In ' + num + ' I am…' : 'In version 1 I was…';
+  $('vGo').textContent = 'Save version ' + num;
+  if (!cur) { const e = el('p', 'nonote'); e.textContent = 'Your versions will show here, newest at the top.'; $('vList').replaceChildren(e); return; }
+  $('vList').replaceChildren(...[...vers.list].reverse().map(v => {
+    const c = el('div', 'vc' + (/^\d+(\.0+)*$/.test(v.num) ? ' major' : '') + (v === cur ? ' cur' : '')); c.dataset.id = v.id;
+    if (v.id === verEdit) {
+      const f = el('form', 'vform', { autocomplete: 'off' });
+      const n = el('input', 'vin', { name: 'num', inputmode: 'decimal', maxlength: 14, 'aria-label': 'Version number' });
+      const t = el('textarea', 'vin', { name: 'text', maxlength: 300, 'aria-label': 'One line about this version' });
+      const w = el('input', 'vin', { name: 'when', maxlength: 60, placeholder: 'When? (optional)', 'aria-label': 'When, optional' });
+      n.value = v.num; t.value = v.text; w.value = v.when;
+      const row = el('div', 'vrow'), no = el('button', 'no', { type: 'button' }), go = el('button', 'go', { type: 'submit' });
+      no.textContent = 'Cancel'; go.textContent = 'Save'; row.append(no, go); f.append(n, t, w, row); c.append(f); return c;
+    }
+    const h = el('div', 'vh'), b = el('b'), s = el('span'), p = el('p');
+    b.textContent = v.num; s.textContent = [v === cur ? 'Now' : '', v.when].filter(Boolean).join(' · '); p.textContent = v.text;
+    const ed = el('button', 'ndel ved', { type: 'button', 'aria-label': 'Edit version ' + v.num }); ed.innerHTML = iconEdit;
+    const d = el('button', 'ndel vdel', { type: 'button', 'aria-label': 'Delete version ' + v.num }); d.innerHTML = iconDel;
+    h.append(b, s, ed, d); c.append(h, p);
+    if (v.fixed.length) { const ul = el('ul'); for (const x of v.fixed) { const li = el('li'); li.textContent = 'Fixed: ' + x; ul.append(li); } c.append(ul); }
+    return c;
+  }));
+}
+$('vSeg').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; verBig = b.dataset.big === '1'; renderVers(); });
+$('vForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const text = $('vText').value.trim(); if (!text) { $('vText').focus(); return; }
+  vers.list.push({ id: uid(), num: nextNum(verBig), text, when: $('vWhen').value.trim(), fixed: vers.issues.filter(x => x.done).map(x => x.text) });
+  vers.issues = vers.issues.filter(x => !x.done);
+  $('vText').value = $('vWhen').value = ''; verBig = false; verEdit = ''; lastRemoved = null; saveVers();
+  const r = $('vGo').getBoundingClientRect(); burst(r.left + r.width / 2, r.top + r.height / 2, 26);
+  renderVers(); toast('You are now on version ' + vers.list.at(-1).num, false);
+});
+$('viForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = $('viNew').value.trim(); if (!v) { $('viNew').focus(); return; }
+  vers.issues.push({ id: uid(), text: v, done: false }); $('viNew').value = ''; saveVers(); renderIssues(); $('viNew').focus();
+});
+$('vIssues').addEventListener('change', e => {
+  const r = e.target.closest('.vi'), x = r && vers.issues.find(i => i.id === r.dataset.id); if (!x) return;
+  x.done = e.target.checked; saveVers();
+  if (x.done) { const b = e.target.getBoundingClientRect(); burst(b.left + 13, b.top + 13, 14); }
+  renderIssues();
+  const again = [...$('vIssues').children].find(i => i.dataset.id === x.id); if (again) again.querySelector('input').focus({ preventScroll: true });
+});
+$('vIssues').addEventListener('click', e => {
+  const d = e.target.closest('.ndel'); if (!d) return;
+  const i = vers.issues.findIndex(x => x.id === d.closest('.vi').dataset.id); if (i < 0) return;
+  const issue = vers.issues.splice(i, 1)[0]; saveVers(); renderIssues();
+  lastRemoved = { issue, at: i }; toast('Removed');
+});
+$('vList').addEventListener('click', e => {
+  const c = e.target.closest('.vc'); if (!c) return;
+  if (e.target.closest('.ved')) { verEdit = c.dataset.id; renderVers(); $('vList').querySelector('textarea').focus(); return; }
+  if (e.target.closest('.no')) { verEdit = ''; renderVers(); return; }
+  if (!e.target.closest('.vdel')) return;
+  const i = vers.list.findIndex(v => v.id === c.dataset.id); if (i < 0) return;
+  const ver = vers.list.splice(i, 1)[0]; verEdit = ''; saveVers(); renderVers();
+  lastRemoved = { ver }; toast('Version ' + ver.num + ' deleted');
+});
+$('vList').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target.elements, v = vers.list.find(x => x.id === verEdit), num = f.num.value.trim(), text = f.text.value.trim();
+  if (!v) { verEdit = ''; renderVers(); return; }
+  if (!VNUM.test(num)) { toast('Use a number like 1, 1.1 or 2', false); f.num.focus(); return; }
+  if (vers.list.some(x => x !== v && !verCmp(x, { num }))) { toast('You already have a version ' + num, false); f.num.focus(); return; }
+  if (!text) { f.text.focus(); return; }
+  v.num = num; v.text = text; v.when = f.when.value.trim(); vers.list.sort(verCmp); verEdit = ''; saveVers(); renderVers();
+});
+window.addEventListener('storage', e => { if (e.key === VKEY) { try { vers = cleanVers(JSON.parse(e.newValue)); } catch { vers = cleanVers(); } versAt = +lsGet('todo.versionsAt') || Date.now(); refreshVers(); } });
+
 function route() {
   const nm = /^#note-([A-Za-z0-9]+)$/.exec(location.hash);
   if (nm && notes.some(n => n.id === nm[1])) {
@@ -1578,9 +1781,9 @@ function route() {
     return;
   }
   if (detailId) { commitTitle(); detailId = null; $('detail').hidden = true; document.body.classList.remove('lock'); if (m) { location.replace('#tasks'); return; } }
-  const v = location.hash === '#calendar' ? 'cal' : location.hash === '#settings' ? 'set' : location.hash === '#year' ? 'year' : location.hash === '#notes' ? 'notes' : location.hash === '#wins' ? 'wins' : location.hash === '#daily' ? 'daily' : 'tasks';
-  $('tasksView').hidden = v !== 'tasks'; $('calView').hidden = v !== 'cal'; $('setView').hidden = v !== 'set'; $('yearView').hidden = v !== 'year'; $('notesView').hidden = v !== 'notes'; $('winsView').hidden = v !== 'wins'; $('dailyView').hidden = v !== 'daily';
-  for (const [id, k] of [['tabTasks', 'tasks'], ['tabCal', 'cal'], ['tabYear', 'year'], ['tabNotes', 'notes'], ['tabWins', 'wins'], ['tabDaily', 'daily'], ['tabSet', 'set']]) {
+  const v = location.hash === '#calendar' ? 'cal' : location.hash === '#settings' ? 'set' : location.hash === '#year' ? 'year' : location.hash === '#notes' ? 'notes' : location.hash === '#wins' ? 'wins' : location.hash === '#daily' ? 'daily' : location.hash === '#versions' ? 'ver' : 'tasks';
+  $('tasksView').hidden = v !== 'tasks'; $('calView').hidden = v !== 'cal'; $('setView').hidden = v !== 'set'; $('yearView').hidden = v !== 'year'; $('notesView').hidden = v !== 'notes'; $('winsView').hidden = v !== 'wins'; $('dailyView').hidden = v !== 'daily'; $('verView').hidden = v !== 'ver';
+  for (const [id, k] of [['tabTasks', 'tasks'], ['tabCal', 'cal'], ['tabYear', 'year'], ['tabNotes', 'notes'], ['tabWins', 'wins'], ['tabDaily', 'daily'], ['tabVer', 'ver'], ['tabSet', 'set']]) {
     if (k === v) $(id).setAttribute('aria-current', 'page'); else $(id).removeAttribute('aria-current');
   }
   if (v !== 'tasks') $('toast').classList.remove('show');
@@ -1590,6 +1793,7 @@ function route() {
   if (v === 'wins') { if (lastView !== 'wins') winDay = dayStr(new Date()); renderWins(); }
   if (v === 'daily') { if (lastView !== 'daily') dyPick = ''; renderDaily(); }
   if (v === 'set') renderSet();
+  if (v === 'ver') { if (lastView !== 'ver') verEdit = ''; renderVers(); }
   if (v !== lastView) scrollTo(0, 0);
   lastView = v;
 }

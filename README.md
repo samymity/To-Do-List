@@ -24,11 +24,12 @@ A simple personal to-do list app that works well on a phone.
 - **Calendar** tab: today's date, this month's grid with today circled, how many days are left in the month (and the year); page through months and tap any day to see how far it is from today
 - **App lock**: in Settings, set a 4-digit PIN. The app then asks for it every time it opens, and again after 30 seconds away. You can change the PIN, lock now or turn the lock off (both need the current PIN). 5 wrong tries wait 30 seconds. **Forgot PIN?** can only erase everything and unlock. The PIN is kept on the phone as a salted hash, never as plain digits
 - **Wins** tab: write down what you achieved each day. Wins are grouped by date; use the arrows or tap the date to look back at any day, see today's count, your streak and the total, and tap a day in the history list to open it. Delete has **Undo**. Wins are kept only in this phone's local storage (key `todo.achievements.v1`), and **Reset all** clears them
+- **Versions** tab: a changelog of yourself. Write one line for each version of you: **Small step** goes 1, 1.1, 1.2 and **Big change** goes to 2. The version you are on now shows big at the top, with every earlier one below. Add when it was (optional), or edit the number, the line or the date later. Under **Working on**, list what you want to change and tick it when fixed; ticked ones are saved with your next version. Delete has **Undo**, and **Reset all** clears it
 - **Settings** tab: opens with a **Hello Samy 👋** greeting, then install help, your data (with **Reset all**) and tips on how to use the app
 
 ## Your data stays until you press Reset all
 
-Tasks, day events, notes and the daily checklist are kept in three places, and the newest copy wins:
+Tasks, day events, notes, versions and the daily checklist are kept in three places, and the newest copy wins:
 
 1. `localStorage`, read first so the list shows at once.
 2. IndexedDB, the browser's on-device database. The app asks the browser for persistent storage so the phone does not clean it up. Tasks survive closing the app and restarting the phone.
@@ -50,6 +51,7 @@ It then opens full screen from its own icon, like any other app. No build step: 
 
 Newest first. One line per change.
 
+- 2026-12-28: Added a Versions tab: write how you change as version 1, 1.1, 2, one line each, with a list of what you are working on.
 - 2026-12-25: Added a Daily tab: a checklist you tick each day, with the last 30 days on a grid and all past days saved.
 - 2026-12-19: Added a Wins tab: daily achievements by date, saved on this device only.
 - 2026-12-14: Added app-template-prompt.md, a reusable prompt for building new apps like this one (the app itself is unchanged).
